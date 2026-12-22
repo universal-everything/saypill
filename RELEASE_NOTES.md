@@ -3,6 +3,7 @@
 - If macOS also uses the Fn key, SayPill tells you which setting to change.
 - Longer dictations are split into short paragraphs in every app, not only in emails.
 - New dictionary: add a name or word once, and SayPill writes it your way even when it hears something that only sounds similar.
+- Numbers you say become digits more often, for example codes, phone numbers and “2 minutes”.
 - The settings are written in plain language.
 - The menu bar menu shows the version.
 - Coming from an older version? SayPill shows you once how to allow the two smaller permissions and remove the old one with a click.

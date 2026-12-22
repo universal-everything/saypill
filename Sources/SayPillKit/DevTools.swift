@@ -82,6 +82,24 @@ public enum DevTools {
         }
     }
 
+    /// Shows which numbers become digits, in a text file with one dictation per line or in spoken clips.
+    public static func numbers(_ source: URL, model id: String) async throws {
+        func show(_ text: String) { let t = Date(), out = Numbers.apply(to: text); print(String(format: "text (%.0f ms)\n   %@\n   %@", Date().timeIntervalSince(t) * 1000, text, out == text ? "unchanged" : out)) }
+        if source.pathExtension == "txt" { for line in try String(contentsOf: source, encoding: .utf8).split(separator: "\n") { show(String(line)) }; return }
+        let host = EngineHost(), model = SpeechModel.with(id: id)
+        for file in try FileManager.default.contentsOfDirectory(at: source, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "wav" }).sorted(by: { $0.path < $1.path }) {
+            show(try await host.transcribe(try AudioConverter().resampleAudioFile(file), with: model, language: .auto))
+        }
+    }
+
+    /// Stop and Allow, like the buttons in Settings. Only inside a signed app that contains SayPill Input.
+    @MainActor public static func stopAndAllow() async {
+        print("allowed: \(InputSource.isAdded)")
+        InputSource.remove(); print("after Stop: \(InputSource.isAdded)")
+        let problem = await InputSource.add(); print("after Allow: \(InputSource.isAdded), problem: \(problem ?? "none")")
+        try? await Task.sleep(for: .seconds(1))
+    }
+
     /// Lays out each line of a file as an email and as a long dictation, with the real language model.
     public static func layout(_ file: URL) async throws {
         for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n").map(String.init) {

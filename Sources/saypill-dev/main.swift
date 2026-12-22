@@ -21,6 +21,10 @@ if args[1] == "render" {
     try await DevTools.long(folder, model: args.count > 3 ? args[3] : "nano")
 } else if args[1] == "words" {
     try await DevTools.words(folder, list: URL(fileURLWithPath: args[3]), model: args.count > 4 ? args[4] : "nano")
+} else if args[1] == "numbers" {
+    try await DevTools.numbers(folder, model: args.count > 3 ? args[3] : "nano")
+} else if args[1] == "stop-allow" {
+    await DevTools.stopAndAllow()
 } else if args[1] == "clipboard" {
     try await DevTools.clipboard()
 } else {

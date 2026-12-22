@@ -19,7 +19,13 @@ enum InputSource {
 
     /// Builds without a certificate can't prove who they are to SayPill Input, so they need access to all apps instead.
     static var isAvailable = !id.isEmpty && InputLink.team != nil
-    static var isAdded: Bool { isAvailable && source.map { flag($0, kTISPropertyInputSourceIsEnabled) } == true }
+    static var isAdded: Bool { isAvailable && !isStopped && isEnabled }
+    private static var isEnabled: Bool { source.map { flag($0, kTISPropertyInputSourceIsEnabled) } == true }
+    /// The user stopped it here. macOS doesn't let apps turn an input source off: TISDisableInputSource only changes what this process believes, and then it never notices being allowed again.
+    private static var isStopped: Bool {
+        get { UserDefaults.standard.bool(forKey: "typingStopped") }
+        set { UserDefaults.standard.set(newValue, forKey: "typingStopped") }
+    }
 
     /// After an update of SayPill, the copy is updated too.
     static func start() {
@@ -30,11 +36,14 @@ enum InputSource {
 
     /// macOS asks first, in Keyboard Settings. Returns what went wrong.
     static func add() async -> String? {
+        isStopped = false
         do { try install() } catch { return error.localizedDescription }
+        if isEnabled { log.info("still allowed"); launch(); return nil }
         let registered = TISRegisterInputSource(installed as CFURL)
         guard let source else { log.error("not found, register: \(registered)"); return "macOS did not accept SayPill as an input source." }
         // Keyboard Settings keeps its own saved list of input sources and doesn't notice new ones. Without this, it opens but shows no question.
-        if !isAdded { await closeSystemSettings(); forgetSavedList(in: keyboardSettingsCache) }
+        await closeSystemSettings()
+        forgetSavedList(in: keyboardSettingsCache)
         let enabled = TISEnableInputSource(source)
         log.info("register \(registered), enable \(enabled), added \(isAdded)")
         launch()
@@ -66,9 +75,9 @@ enum InputSource {
     }
 
     static func remove() {
-        if let source { log.info("disable \(TISDisableInputSource(source))") }
+        isStopped = true
         quit()
-        try? FileManager.default.removeItem(at: installed)
+        log.info("stopped")
     }
 
     /// Dictation starts: makes sure SayPill Input is ready when the text is.

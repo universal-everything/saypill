@@ -109,6 +109,27 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
 }
 
 @Suite struct TextTests {
+    @Test(arguments: [
+        // Codes, phone numbers, years and times, as the speech models left them.
+        ("Seventeen sixty one, seventeen sixty six, seventeen seventy one.", "1761, 1766, 1771."), ("One seven six seven has conflicts.", "1767 has conflicts."),
+        ("My number is zero one seven six two three four five six seven eight nine.", "My number is 017623456789."), ("I moved in nineteen oh five and twenty twenty six.", "I moved in 1905 and 2026."),
+        ("The code is four, eight, one, five.", "The code is 4, 8, 1, 5."), ("Meet me at two thirty.", "Meet me at 2:30."), ("Flight one seventy six leaves at ten fifteen.", "Flight 176 leaves at 10:15."), ("Open twenty four seven.", "Open 24/7."),
+        ("Call plus four nine one seven six double two three four five.", "Call +4917622345."),
+        // Amounts.
+        ("twenty-three.", "23."), ("Two hundred and fifty tickets, three thousand and five seats.", "250 tickets, 3005 seats."), ("A hundred and fifty people.", "150 people."), ("It was three million five hundred thousand.", "It was 3,500,000."),
+        ("Five percent of twelve is zero point six.", "5% of 12 is 0.6."), ("It takes two or three minutes, five to ten at most.", "It takes 2 or 3 minutes, 5 to 10 at most."),
+        // German.
+        ("Siebzehn sechsundsechzig.", "1766."), ("Wir haben zweihundertfünfzig Karten und dreiundzwanzig Stühle.", "Wir haben 250 Karten und 23 Stühle."), ("Es dauert zwei Minuten oder drei Stunden.", "Es dauert 2 Minuten oder 3 Stunden."),
+        ("Das sind fünfzehn Prozent, also null Komma eins fünf.", "Das sind 15%, also 0,15."), ("Der Code ist vier acht eins fünf.", "Der Code ist 4815."), ("Es waren zwölftausenddreihundert Leute da.", "Es waren 12.300 Leute da."), ("Im Jahr zweitausendsechsundzwanzig.", "Im Jahr 2026."),
+    ]) func spokenNumbers(_ said: String, _ written: String) { #expect(Numbers.apply(to: said) == written) }
+
+    @Test(arguments: ["One of us has two dogs, and no one knows the third one.", "One day I will. Even though there's these three stops, it's one thing.", "Eine von uns hat zwei Hunde und acht Katzen.", "Kann man auch zwei Controller anschließen?",
+                      "Gib acht, das ist hundert Mal besser. Tausend Dank!", "A thousand thanks, a hundred times.", "It costs one or two hundred.", "It is the twenty first of May.", "A double one, please.", "The elf found null values.", "At one point two people left.", "It is 5 and 1984 already.", ""])
+    func ordinaryWordsStay(_ text: String) { #expect(Numbers.apply(to: text) == text) }
+
+    @Test func numbersInTheDictionaryStay() {
+        #expect(Numbers.apply(to: "We met at Studio Fifty Four with twenty people.", keep: ["Studio Fifty Four"]) == "We met at Studio Fifty Four with 20 people.")
+    }
     @Test func dictionaryFindsWhatSoundsSimilar() {
         let words = ["Vogelsteller", "LUKSO", "SayPill", "Universal Everything", "Wispr Flow", "Supabase", "Meier", "Claude", "Jon", "Max", "Ben", "Jan"]
         let names: Set = ["meyer", "john", "jane", "luke"], unknown: Set = ["vajlstiller", "luxo", "superbase", "seipel", "whisperflow", "fogel", "macos"]

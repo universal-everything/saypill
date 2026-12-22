@@ -57,7 +57,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         menu.removeAllItems()
         let copyLast = NSMenuItem(title: "Copy Last Dictation", action: #selector(copyLastDictation), keyEquivalent: "")
         if controller.settings.history.isEmpty { copyLast.action = nil }
-        let items = [copyLast, NSMenuItem(title: "History…", action: #selector(openHistory), keyEquivalent: ""), .separator(), NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","), .separator()]
+        let items = [copyLast, NSMenuItem(title: "History…", action: #selector(openHistory), keyEquivalent: ""), NSMenuItem(title: "Dictionary…", action: #selector(openDictionary), keyEquivalent: ""), .separator(), NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","), .separator()]
         for item in items { if !item.isSeparatorItem { item.target = self }; menu.addItem(item) }
         if let title = updates.menuTitle {  // an update that is waiting goes to the top
             let update = NSMenuItem(title: title, action: #selector(Updates.check), keyEquivalent: "")
@@ -73,6 +73,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
 
     @objc private func copyLastDictation() { if let last = controller.settings.history.first { copyToClipboard(last.text) } }
 
+    @objc private func openDictionary() { place.page = .dictionary; openSettings() }
     @objc private func openHistory() { place.page = .history; openSettings() }
 
     @objc private func openSettings() {

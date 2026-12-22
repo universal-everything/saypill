@@ -7,7 +7,7 @@ import SwiftUI
 }
 
 public struct SettingsView: View {
-    public enum Page: String, CaseIterable { case general = "General", models = "Models", dictionary = "Dictionary", history = "History", privacy = "Privacy", about = "About" }
+    public enum Page: String, CaseIterable { case general = "General", dictionary = "Dictionary", models = "Models", history = "History", privacy = "Privacy", about = "About" }
     @ObservedObject var controller: DictationController
     @ObservedObject var settings: Settings
     @ObservedObject var updates: Updates
