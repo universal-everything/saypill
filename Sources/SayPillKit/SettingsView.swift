@@ -7,10 +7,11 @@ import SwiftUI
 }
 
 public struct SettingsView: View {
-    public enum Page: String, CaseIterable { case general = "General", models = "Models", corrections = "Corrections", history = "History", privacy = "Privacy", about = "About" }
+    public enum Page: String, CaseIterable { case general = "General", models = "Models", dictionary = "Dictionary", history = "History", privacy = "Privacy", about = "About" }
     @ObservedObject var controller: DictationController
     @ObservedObject var settings: Settings
     @ObservedObject var updates: Updates
+    @State private var newWord = ""
     var showSetup: () -> Void
     var showSwitch: () -> Void
     @ObservedObject var place: SettingsPlace
@@ -27,7 +28,7 @@ public struct SettingsView: View {
             switch place.page {
             case .general: general
             case .models: models
-            case .corrections: corrections
+            case .dictionary: dictionary
             case .history: history
             case .privacy: PrivacyView()
             case .about: AboutView()
@@ -112,24 +113,46 @@ public struct SettingsView: View {
         }.formStyle(.grouped)
     }
 
-    private var corrections: some View {
+    private var dictionary: some View {
         Form {
+            Section {
+                HStack {
+                    TextField("New word", text: $newWord, prompt: Text("For example a name or a company")).labelsHidden().onSubmit(addWord)
+                    Button("Add", action: addWord).disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                ForEach(settings.dictionary, id: \.self) { word in
+                    HStack {
+                        Text(word)
+                        Spacer()
+                        Button { settings.dictionary.removeAll { $0 == word } } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless).accessibilityLabel("Remove \(word)")
+                    }
+                }
+            } header: { Text("Your words") } footer: {
+                Text("Add words that SayPill often gets wrong, spelled the way you want them. When SayPill hears something that sounds similar, it writes your word.")
+                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+            }
             Section {
                 ForEach($settings.corrections) { $item in
                     HStack {
-                        TextField("Heard", text: $item.heard, prompt: Text("Heard")).labelsHidden()
+                        TextField("You say", text: $item.heard, prompt: Text("You say")).labelsHidden()
                         Image(systemName: "arrow.right").foregroundStyle(.secondary)
-                        TextField("Write", text: $item.write, prompt: Text("Write instead")).labelsHidden()
+                        TextField("SayPill writes", text: $item.write, prompt: Text("SayPill writes")).labelsHidden()
                         Button { settings.corrections.removeAll { $0.id == item.id } } label: { Image(systemName: "minus.circle") }
                             .buttonStyle(.borderless).accessibilityLabel("Remove")
                     }
                 }
-                Button("Add Correction") { settings.corrections.append(Correction(heard: "", write: "")) }
-            } header: { Text("When SayPill hears this, it writes that") } footer: {
-                Text("Use this for names and words that SayPill gets wrong. It also works for shortcuts: say “my email”, and SayPill writes your email address.")
+                Button("Add Shortcut") { settings.corrections.append(Correction(heard: "", write: "")) }
+            } header: { Text("Shortcuts") } footer: {
+                Text("Say something short, and SayPill writes something longer. For example, “my email” can become your email address.")
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
         }.formStyle(.grouped)
+    }
+    private func addWord() {
+        let word = newWord.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !word.isEmpty else { return }
+        settings.dictionary = [word] + settings.dictionary.filter { $0.caseInsensitiveCompare(word) != .orderedSame }
+        newWord = ""
     }
 
     private var history: some View {

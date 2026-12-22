@@ -10,7 +10,7 @@ public enum Screenshots {
         defer { store.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: temp) }
         NSApplication.shared.applicationIconImage = NSImage(contentsOf: icon)
         let settings = Settings(store: store, folder: temp)
-        settings.corrections = [Correction(heard: "Jon", write: "John"), Correction(heard: "say pill", write: "SayPill")]
+        settings.dictionary = ["SayPill", "Siobhan", "Köpenicker"]; settings.corrections = [Correction(heard: "my email", write: "tom@example.com")]
 
         func bar(_ phase: DictationController.Phase) -> BarView {
             let c = DictationController(settings: settings)
@@ -51,7 +51,7 @@ public enum Screenshots {
             try save(backdrop { picture(shot) }, folder.appendingPathComponent("switch-\(n + 1).png"))
         }
 
-        for page in [SettingsView.Page.general, .models, .privacy] {
+        for page in [SettingsView.Page.general, .models, .dictionary, .privacy] {
             let c = DictationController(settings: settings)
             let shot = window("SayPill", size: CGSize(width: 560, height: 560), before: { c.micAllowed = true; c.keysAllowed = true; c.inputAdded = true; c.fullAccess = false; c.fnUse = .nothing }) { SettingsView(controller: c, page: page) }
             try save(backdrop { picture(shot) }, folder.appendingPathComponent("settings-\(page.rawValue.lowercased()).png"))

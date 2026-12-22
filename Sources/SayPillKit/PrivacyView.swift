@@ -22,7 +22,7 @@ struct PrivacyView: View {
             }
             Section("What SayPill saves") {
                 fact("clock", "History", "SayPill saves your last 200 dictations, so that you can copy them again. They stay on this Mac and are not part of your Time Machine backups. You can delete them or turn this off under History.")
-                fact("gearshape", "Settings and corrections", "These also stay on this Mac.")
+                fact("gearshape", "Settings and dictionary", "These also stay on this Mac.")
             }
             Section { Link(destination: Links.sourceCode) { Label("Check it yourself: SayPill’s code is public", systemImage: "chevron.left.forwardslash.chevron.right") } }
         }.formStyle(.grouped)

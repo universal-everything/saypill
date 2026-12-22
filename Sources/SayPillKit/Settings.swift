@@ -23,6 +23,8 @@ public final class Settings: ObservableObject {
     /// Minutes without dictation before the model leaves memory. 0 keeps it loaded.
     @Published public var idleMinutes: Int { didSet { store.set(idleMinutes, forKey: "idleMinutes") } }
     @Published public var corrections: [Correction] { didSet { store.set(try? JSONEncoder().encode(corrections), forKey: "corrections") } }
+    /// Names and other words, spelled the way the user wants them. See WordList.
+    @Published public var dictionary: [String] { didSet { store.set(dictionary, forKey: "dictionary") } }
     @Published public var keepHistory: Bool { didSet { store.set(keepHistory, forKey: "keepHistory"); if !keepHistory { history = [] } } }
     @Published public var history: [HistoryEntry] { didSet { saveHistory() } }
 
@@ -49,6 +51,7 @@ public final class Settings: ObservableObject {
         idleMinutes = store.integer(forKey: "idleMinutes")
         corrections = store.data(forKey: "corrections").flatMap { try? JSONDecoder().decode([Correction].self, from: $0) }
             ?? []
+        dictionary = store.stringArray(forKey: "dictionary") ?? []
         keepHistory = store.bool(forKey: "keepHistory")
         history = (try? Data(contentsOf: historyFile)).flatMap { try? JSONDecoder().decode([HistoryEntry].self, from: $0) } ?? []
     }

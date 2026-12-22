@@ -109,6 +109,26 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
 }
 
 @Suite struct TextTests {
+    @Test func dictionaryFindsWhatSoundsSimilar() {
+        let words = ["Vogelsteller", "LUKSO", "SayPill", "Universal Everything", "Wispr Flow", "Supabase", "Meier", "Claude", "Jon", "Max", "Ben", "Jan"]
+        let names: Set = ["meyer", "john", "jane", "luke"], unknown: Set = ["vajlstiller", "luxo", "superbase", "seipel", "whisperflow", "fogel", "macos"]
+        func fix(_ s: String) -> String { WordList.apply(words, to: s) { unknown.contains($0.lowercased()) ? .unknown : names.contains($0.lowercased()) ? .name : .common } }
+        // What the speech models really wrote for these names.
+        #expect(fix("Send it to Mr. Vajlstiller, please.") == "Send it to Mr. Vogelsteller, please.")
+        #expect(fix("Luxo's team and the luxo network.") == "LUKSO's team and the LUKSO network.")
+        #expect(fix("I like say pill from universal everything!") == "I like SayPill from Universal Everything!")
+        #expect(fix("Whisper Flow, Whisperflow and Superbase.") == "Wispr Flow, Wispr Flow and Supabase.")
+        #expect(fix("Seipel, Frau Meyer, John.") == "SayPill, Frau Meier, Jon.")
+        #expect(fix("Fogel Stella called.") == "Vogelsteller called.")
+        for same in ["You look so good, and the cloud is gone.", "We whisper and it flows.", "Use the max size, I have ben there on macOS.", "Jane said: say. Pill two.", ""] { #expect(fix(same) == same) }
+        #expect(WordList.apply(["", " ", "+"], to: "Hello +.") { _ in .unknown } == "Hello +.")
+    }
+    @MainActor @Test func dictionaryKnowsRealWords() {
+        let text = "The weather is nice. I met John Miller in Berlin, and Vajlstiller called."
+        let judge = WordList.spelling(for: text)
+        #expect(judge("weather") == .common && judge("Weather") == .common && judge("John") == .name && judge("Vajlstiller") == .unknown && judge("john") == .common)
+        #expect(WordList.apply(["Jon", "Claude"], to: "I met John Miller under a cloud.", judge: WordList.spelling(for: "I met John Miller under a cloud.")) == "I met Jon Miller under a cloud.")
+    }
     @Test func corrections() {
         let rules = [Correction(heard: "Akme", write: "ACME"), Correction(heard: "pulver  quest", write: "Pull Request"), Correction(heard: "", write: "x"), Correction(heard: "cost", write: "$1 \\n")]
         #expect(TextRules.apply(rules, to: "akme, Akmer und Akme.") == "ACME, Akmer und ACME.")
@@ -184,10 +204,10 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         defer { store.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: folder) }
         let a = Settings(store: store, folder: folder)
         #expect(a.trigger == .fn && a.modelID == "nano" && a.idleMinutes == 5)
-        a.trigger = .rightOption; a.idleMinutes = 0; a.corrections = [Correction(heard: "x", write: "y")]
+        a.trigger = .rightOption; a.idleMinutes = 0; a.corrections = [Correction(heard: "x", write: "y")]; a.dictionary = ["SayPill"]
         for i in 0..<205 { a.remember("t\(i)") }
         let b = Settings(store: store, folder: folder)
-        #expect(b.trigger == .rightOption && b.idleMinutes == 0 && b.corrections.first?.write == "y")
+        #expect(b.trigger == .rightOption && b.idleMinutes == 0 && b.corrections.first?.write == "y" && b.dictionary == ["SayPill"])
         #expect(b.history.count == 200 && b.history[0].text == "t204")
         b.keepHistory = false
         #expect(Settings(store: store, folder: folder).history.isEmpty)

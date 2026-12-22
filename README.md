@@ -9,7 +9,7 @@
 - **Private:** speech becomes text on your Mac. No account, no server, no tracking.
 - **Hands-free:** tap Fn twice to keep recording, once to stop.
 - **Light on memory:** the speech model is loaded while you talk and leaves memory when it isn't used.
-- **Tidy text:** paragraphs, email greetings and sign-offs, and your own corrections for names.
+- **Tidy text:** paragraphs, email greetings and sign-offs, and a dictionary for names and other words that sound similar.
 - **Swappable speech models:** Cohere Transcribe 2.0 Nano (455 MB, 14 languages) or Parakeet Ultra (631 MB, 25 languages).
 
 ## The pill

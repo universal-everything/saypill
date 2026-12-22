@@ -45,6 +45,43 @@ public enum DevTools {
         print(String(format: "reload: %.2f s, %d MB", Date().timeIntervalSince(t), memory()))
     }
 
+    /// One very long dictation, cut into pieces like in the app, compared with the text that was read out (name.wav and name.txt).
+    public static func long(_ file: URL, model id: String) async throws {
+        func words(_ s: String) -> [String] { s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        let host = EngineHost(), model = SpeechModel.with(id: id)
+        var audio = try AudioConverter().resampleAudioFile(file), text = "", times: [Double] = [], peak = 0
+        let seconds = Double(audio.count) / 16_000
+        try await host.prepare(model)
+        while true {
+            let cut = Segmenter.cutPoint(in: audio), t = Date()
+            text = TextRules.join(text, try await host.transcribe(cut.map { Array(audio.prefix($0)) } ?? audio, with: model, language: .auto))
+            times.append(Date().timeIntervalSince(t)); peak = max(peak, memory())
+            guard let cut else { break }
+            audio.removeFirst(cut)
+        }
+        let t = Date(), out = await TextLayout.format(text, for: .text), layout = Date().timeIntervalSince(t)
+        let said = words(try String(contentsOf: file.deletingPathExtension().appendingPathExtension("txt"), encoding: .utf8)), got = words(text)
+        let difference = got.difference(from: said), paragraphs = out.components(separatedBy: "\n\n")
+        print(String(format: "%@ %@: %.1f min, %d pieces, slowest %.2f s, last %.2f s, peak %d MB", id, file.lastPathComponent, seconds / 60, times.count, times.max()!, times.last!, peak))
+        print("  words said \(said.count), written \(got.count), missing or wrong \(difference.removals.count), added \(difference.insertions.count)")
+        print(String(format: "  layout %.2f s, %d paragraphs, longest %d characters, words unchanged %@", layout, paragraphs.count, paragraphs.map(\.count).max()!, words(out) == got ? "yes" : "NO"))
+        print("  examples", difference.prefix(24).map { if case .insert(_, let w, _) = $0 { return "+" + w } else if case .remove(_, let w, _) = $0 { return "-" + w } else { return "" } }.joined(separator: " "))
+    }
+
+    /// Reads clips and shows what the user's words (one per line) change in them. With a text file instead of a folder, it takes each line as a dictation.
+    @MainActor public static func words(_ source: URL, list: URL, model id: String) async throws {
+        let entries = try String(contentsOf: list, encoding: .utf8).split(separator: "\n").map(String.init)
+        func show(_ name: String, _ text: String) {
+            let t = Date(), out = WordList.apply(entries, to: text, judge: WordList.spelling(for: text))
+            print(String(format: "%@ (%.0f ms)\n   %@\n   %@", name, Date().timeIntervalSince(t) * 1000, text, out == text ? "unchanged" : out))
+        }
+        if source.pathExtension == "txt" { for line in try String(contentsOf: source, encoding: .utf8).split(separator: "\n") { show("text", String(line)) }; return }
+        let host = EngineHost(), model = SpeechModel.with(id: id)
+        for file in try FileManager.default.contentsOfDirectory(at: source, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "wav" }).sorted(by: { $0.path < $1.path }) {
+            show(file.lastPathComponent, try await host.transcribe(try AudioConverter().resampleAudioFile(file), with: model, language: .auto))
+        }
+    }
+
     /// Lays out each line of a file as an email and as a long dictation, with the real language model.
     public static func layout(_ file: URL) async throws {
         for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n").map(String.init) {

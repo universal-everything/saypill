@@ -153,14 +153,14 @@ enum TextLayout {
     private static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
 }
 
-/// Asks the language model that is part of macOS. It runs on this Mac and only answers with sentence numbers.
+/// Asks the language model that is part of macOS. It runs on this Mac and only answers with sentence numbers. With more than 15 sentences it would take too long.
 enum ParagraphFinder {
     static func find(_ sentences: [String]) async -> [Int]? {
         #if canImport(FoundationModels)
-        guard #available(macOS 26, *), SystemLanguageModel.default.isAvailable, sentences.count <= 80 else { return nil }
+        guard #available(macOS 26, *), SystemLanguageModel.default.isAvailable, sentences.count <= 15 else { return nil }
         return await withTaskGroup(of: [Int]?.self) { group in
             group.addTask { await ask(sentences) }
-            group.addTask { try? await Task.sleep(for: .seconds(2)); return nil }  // never keep anyone waiting
+            group.addTask { try? await Task.sleep(for: .seconds(1.5)); return nil }  // never keep anyone waiting
             defer { group.cancelAll() }
             return await group.next() ?? nil
         }
