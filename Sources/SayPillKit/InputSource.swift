@@ -33,8 +33,8 @@ enum InputSource {
         do { try install() } catch { return error.localizedDescription }
         let registered = TISRegisterInputSource(installed as CFURL)
         guard let source else { log.error("not found, register: \(registered)"); return "macOS did not accept SayPill as an input source." }
-        // System Settings reads the list of input sources only when it starts. If it is already open, it doesn't know SayPill Input and shows no question.
-        if !isAdded { await closeSystemSettings() }
+        // Keyboard Settings keeps its own saved list of input sources and doesn't notice new ones. Without this, it opens but shows no question.
+        if !isAdded { await closeSystemSettings(); forgetSavedList(in: keyboardSettingsCache) }
         let enabled = TISEnableInputSource(source)
         log.info("register \(registered), enable \(enabled), added \(isAdded)")
         launch()
@@ -42,11 +42,27 @@ enum InputSource {
     }
 
     private static func closeSystemSettings() async {
-        let open = ["com.apple.systempreferences", "com.apple.Keyboard-Settings.extension"].flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
+        let open = ["com.apple.systempreferences", keyboardSettings].flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
         guard !open.isEmpty else { return }
         open.first?.terminate()
         for _ in 0..<30 where open.contains(where: { !$0.isTerminated }) { try? await Task.sleep(for: .milliseconds(100)) }
         log.info("System Settings closed: \(open.allSatisfy(\.isTerminated))")
+    }
+
+    private static let keyboardSettings = "com.apple.Keyboard-Settings.extension"
+    private static var keyboardSettingsCache: URL? {
+        var path = [CChar](repeating: 0, count: Int(PATH_MAX))
+        guard confstr(_CS_DARWIN_USER_CACHE_DIR, &path, path.count) > 0 else { return nil }
+        return URL(fileURLWithPath: String(cString: path), isDirectory: true).appendingPathComponent(keyboardSettings, isDirectory: true)
+    }
+    /// Only a cache: macOS makes a new one the next time it is needed.
+    static func forgetSavedList(in folder: URL?) {
+        guard let folder else { return }
+        for name in ["com.apple.IntlDataCache.le", "com.apple.IntlDataCache.le.kbdx"] {
+            let file = folder.appendingPathComponent(name)
+            guard FileManager.default.fileExists(atPath: file.path) else { continue }
+            do { try FileManager.default.removeItem(at: file); log.info("saved list removed") } catch { log.error("saved list stays: \(error.localizedDescription, privacy: .public)") }
+        }
     }
 
     static func remove() {

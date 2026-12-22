@@ -311,6 +311,15 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         monitor.click(); #expect(monitor.listensToOthers)
         monitor.reset(); #expect(!monitor.listensToOthers)
     }
+    @MainActor @Test func forgetsOnlyTheSavedList() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("saypill-list-\(UUID())")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for name in ["com.apple.IntlDataCache.le", "com.apple.IntlDataCache.le.kbdx", "other"] { try Data([1]).write(to: folder.appendingPathComponent(name)) }
+        InputSource.forgetSavedList(in: folder)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["other"])
+        InputSource.forgetSavedList(in: folder.appendingPathComponent("missing")); InputSource.forgetSavedList(in: nil)
+    }
     /// Only people who gave an older version access to all apps are asked to switch, and only once.
     @MainActor @Test func switchesOnlyOldUsers() {
         func next(_ s: Settings.SetupState, ready: Bool = true, old: Bool = false, kept: Bool = false, switched: Bool = false) -> Settings.SetupState {
