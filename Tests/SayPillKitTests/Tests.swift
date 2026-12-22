@@ -223,7 +223,7 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { store.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: folder) }
-        let a = Settings(store: store, folder: folder)
+        let a = Settings(store: store, folder: folder, memory: 16 << 30)
         #expect(a.trigger == .fn && a.modelID == "nano" && a.idleMinutes == 5)
         a.trigger = .rightOption; a.idleMinutes = 0; a.corrections = [Correction(heard: "x", write: "y")]; a.dictionary = ["SayPill"]
         for i in 0..<205 { a.remember("t\(i)") }
