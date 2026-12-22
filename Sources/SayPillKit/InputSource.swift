@@ -18,8 +18,18 @@ enum InputSource {
         guard isUsed, server == nil, let name = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String else { return }
         server = IMKServer(name: name, bundleIdentifier: Bundle.main.bundleIdentifier)
         log.info("server: \(server != nil), added: \(isAdded)")
-        if isAdded { select() }
+        // Right after it was added, macOS can ignore the first try, and other tools can switch it off.
+        keepOn = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in MainActor.assumeIsolated { if isAdded { select() } } }
+        keepOn?.fire()
+        // Test only:  --insert-at 5,9  puts a fixed sentence at the cursor after that many seconds.
+        let words = CommandLine.arguments
+        if let i = words.firstIndex(of: "--insert-at"), words.indices.contains(i + 1) {
+            for second in words[i + 1].split(separator: ",").compactMap({ Double($0) }) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + second) { MainActor.assumeIsolated { log.info("self-test: \(String(describing: insert("Grüße, it works.")), privacy: .public)") } }
+            }
+        }
     }
+    private static var keepOn: Timer?
 
     private static var source: TISInputSource? {
         let filter = [kTISPropertyBundleID as String: Bundle.main.bundleIdentifier ?? ""] as CFDictionary
