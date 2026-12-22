@@ -2,14 +2,21 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>SayPill</title>
 <item>
-<title>SayPill 0.1.3</title>
-<pubDate>Tue, 22 Dec 2026 19:20:43 +0000</pubDate>
-<sparkle:version>4</sparkle:version>
-<sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
+<title>SayPill 0.2</title>
+<pubDate>Tue, 22 Dec 2026 22:25:16 +0000</pubDate>
+<sparkle:version>5</sparkle:version>
+<sparkle:shortVersionString>0.2</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<description sparkle:format="markdown"><![CDATA[- The menu bar menu now has “History…” and “Check for Updates…”.
-- If your Mac is offline, the update check says so.]]></description>
-<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.1.3/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="R9IIJ6ApUFluMkCROcfHTb0k/IsCleW7ULGutvFHJOsAjxULWaZJkcYsu/joZTVGcJuevxRyfe9zV1nPFEr4BA==" length="7350680" />
+<description sparkle:format="markdown"><![CDATA[- SayPill no longer needs control over your Mac. It notices Fn with Input Monitoring and types through a small input source, like Apple's own dictation.
+- Setup is shorter: no more warnings to click through.
+- If macOS also uses the Fn key, SayPill tells you which setting to change.
+- Longer dictations are split into short paragraphs in every app, not only in emails.
+- New dictionary: add a name or word once, and SayPill writes it your way even when it hears something that only sounds similar.
+- Numbers you say become digits more often, for example codes, phone numbers and “2 minutes”.
+- The settings are written in plain language.
+- The menu bar menu shows the version.
+- Coming from an older version? SayPill shows you once how to allow the two smaller permissions and remove the old one with a click.]]></description>
+<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="0mZU7NZQfWVgF/CVQMibZtRHVhyYmyFDojd1OARgGAPq4F30uURo4togRuWQ8pv1Q/VSC6E6+5dom8t2hNKRAw==" length="8042265" />
 </item>
 </channel>
 </rss>
