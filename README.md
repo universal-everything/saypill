@@ -1,6 +1,6 @@
 # SayPill
 
-Free dictation for the Mac that runs entirely on your Mac. Hold **Fn**, talk, let go: the text appears at your cursor, in any app.
+**Talk. Your Mac types.** Free dictation for your Mac: hold **Fn**, say it, done. No cloud, no account, and your voice never leaves your computer.
 
 **[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or see [saypill.universaleverything.io](https://saypill.universaleverything.io).
 

@@ -1,4 +1,5 @@
 import AppKit
+import Network
 import os
 import Sparkle
 
@@ -28,9 +29,27 @@ final class Updates: NSObject, ObservableObject, @preconcurrency SPUStandardUser
         set { objectWillChange.send(); sparkle?.updater.automaticallyChecksForUpdates = newValue }
     }
 
+    /// For the menu: the waiting update, or a way to look for one. Nil in your own builds.
+    var menuTitle: String? { isAvailable ? waiting.map { "Update to SayPill \($0)…" } ?? "Check for Updates…" : nil }
+
     @objc func check() {
         NSApp.activate(ignoringOtherApps: true)
-        sparkle?.checkForUpdates(nil)
+        // Sparkle's own message doesn't say that the Mac is simply offline.
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            monitor.cancel()
+            let online = path.status == .satisfied
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.check(online: online) } }
+        }
+        monitor.start(queue: .global(qos: .userInitiated))
+    }
+    private func check(online: Bool) {
+        if online { sparkle?.checkForUpdates(nil); return }
+        log.info("update check: offline")
+        let alert = NSAlert()
+        alert.messageText = "Your Mac is offline"
+        alert.informativeText = "Connect to the internet to look for updates. Dictation works without it."
+        alert.runModal()
     }
 
     // SayPill has no Dock icon, so a window could go unnoticed. The menu shows the update as well.

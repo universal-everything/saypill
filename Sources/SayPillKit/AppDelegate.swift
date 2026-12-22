@@ -8,6 +8,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
     private var bar: BarPanel?
     private var status: NSStatusItem?
     private var window: NSWindow?
+    private let place = SettingsPlace()
     private var setupWindow: NSWindow?
     private var setup: SetupModel?
 
@@ -41,20 +42,23 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         menu.removeAllItems()
         let copyLast = NSMenuItem(title: "Copy Last Dictation", action: #selector(copyLastDictation), keyEquivalent: "")
         if controller.settings.history.isEmpty { copyLast.action = nil }
-        if let version = updates.waiting {
-            let update = NSMenuItem(title: "Update to SayPill \(version)…", action: #selector(Updates.check), keyEquivalent: "")
-            update.target = updates; menu.addItem(update); menu.addItem(.separator())
-        }
-        let items = [copyLast, .separator(), NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","), .separator()]
+        let items = [copyLast, NSMenuItem(title: "History…", action: #selector(openHistory), keyEquivalent: ""), .separator(), NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","), .separator()]
         for item in items { if !item.isSeparatorItem { item.target = self }; menu.addItem(item) }
+        if let title = updates.menuTitle {  // an update that is waiting goes to the top
+            let update = NSMenuItem(title: title, action: #selector(Updates.check), keyEquivalent: "")
+            update.target = updates
+            if updates.waiting != nil { menu.insertItem(update, at: 0); menu.insertItem(.separator(), at: 1) } else { menu.insertItem(update, at: menu.numberOfItems - 1) }
+        }
         menu.addItem(withTitle: "Quit SayPill", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 
     @objc private func copyLastDictation() { if let last = controller.settings.history.first { copyToClipboard(last.text) } }
 
+    @objc private func openHistory() { place.page = .history; openSettings() }
+
     @objc private func openSettings() {
         if window == nil {
-            let new = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(controller: controller, updates: updates, showSetup: { [weak self] in self?.openSetup(from: .permissions) })))
+            let new = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(controller: controller, updates: updates, place: place, showSetup: { [weak self] in self?.openSetup(from: .permissions) })))
             new.title = "SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
             new.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]  // open where the user is, also over full-screen apps
             new.center()

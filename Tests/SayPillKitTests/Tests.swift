@@ -274,6 +274,16 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(!Updates().isAvailable)
         #expect(Updates(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"], start: false).isAvailable)
     }
+    @Test func menuCanOpenHistory() {
+        let place = SettingsPlace(), settings = SettingsView(controller: DictationController(settings: Settings(store: UserDefaults(suiteName: "saypill-tests-place")!, folder: FileManager.default.temporaryDirectory)), place: place)
+        #expect(settings.place.page == .general)
+        place.page = .history
+        #expect(settings.place.page == .history)
+    }
+    @Test func menuOffersTheCheck() {
+        #expect(Updates(info: nil).menuTitle == nil)
+        #expect(Updates(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"], start: false).menuTitle == "Check for Updates…")
+    }
     @Test func dictationIsNotInterrupted() {
         #expect(!Updates(info: nil, isBusy: { true }).standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: true))
         #expect(Updates(info: nil, isBusy: { false }).standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: false))

@@ -1,1 +1,2 @@
-- SayPill now looks for updates once a day and installs them when you say so. You can turn this off in the settings.
+- The menu bar menu now has “History…” and “Check for Updates…”.
+- If your Mac is offline, the update check says so.

@@ -1,23 +1,29 @@
 import SwiftUI
 
+/// Which settings page is open, so the menu can go straight to one.
+@MainActor final class SettingsPlace: ObservableObject {
+    @Published var page: SettingsView.Page
+    init(_ page: SettingsView.Page = .general) { self.page = page }
+}
+
 public struct SettingsView: View {
     public enum Page: String, CaseIterable { case general = "General", models = "Models", corrections = "Corrections", history = "History", privacy = "Privacy", about = "About" }
     @ObservedObject var controller: DictationController
     @ObservedObject var settings: Settings
     @ObservedObject var updates: Updates
     var showSetup: () -> Void
-    @State private var page: Page
+    @ObservedObject var place: SettingsPlace
 
-    init(controller: DictationController, updates: Updates? = nil, page: Page = .general, showSetup: @escaping () -> Void = {}) {
+    init(controller: DictationController, updates: Updates? = nil, page: Page = .general, place: SettingsPlace? = nil, showSetup: @escaping () -> Void = {}) {
         self.updates = updates ?? Updates(info: nil)
-        self.controller = controller; settings = controller.settings; _page = State(initialValue: page); self.showSetup = showSetup
+        self.controller = controller; settings = controller.settings; self.place = place ?? SettingsPlace(page); self.showSetup = showSetup
     }
 
     public var body: some View {
         VStack(spacing: 0) {
-            Picker("Page", selection: $page) { ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+            Picker("Page", selection: $place.page) { ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden().padding([.horizontal, .top], 20).padding(.bottom, 4)
-            switch page {
+            switch place.page {
             case .general: general
             case .models: models
             case .corrections: corrections
@@ -33,7 +39,7 @@ public struct SettingsView: View {
     private var general: some View {
         Form {
             Section {
-                LabeledContent { Button("Privacy…") { page = .privacy } } label: {
+                LabeledContent { Button("Privacy…") { place.page = .privacy } } label: {
                     Label("Runs entirely on this Mac", systemImage: "lock.fill")
                     Text("Your voice and text are never sent anywhere.")
                 }
@@ -67,7 +73,7 @@ public struct SettingsView: View {
                         Text("Look for updates once a day")
                         Text("Only asks whether there’s a new version. You decide when to install it.")
                     }
-                    Button(updates.waiting.map { "Update to SayPill \($0)…" } ?? "Check for Updates Now…", action: updates.check)
+                    Button(updates.menuTitle ?? "", action: updates.check)
                 }
                 Button("Show Setup Again…", action: showSetup)
             }
