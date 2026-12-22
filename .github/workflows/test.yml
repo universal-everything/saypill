@@ -20,6 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - run: swift build --build-tests
+        id: build
       # The pill's tests take the longest and use real time, so they run apart from the others.
       - run: swift test --skip-build --skip BarTests
       - run: swift test --skip-build --filter BarTests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}  # also when others failed, to see everything at once
