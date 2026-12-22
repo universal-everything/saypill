@@ -51,6 +51,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
             if updates.waiting != nil { menu.insertItem(update, at: 0); menu.insertItem(.separator(), at: 1) } else { menu.insertItem(update, at: menu.numberOfItems - 1) }
         }
         menu.addItem(withTitle: "Quit SayPill", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+            menu.addItem(.separator())
+            menu.addItem(withTitle: "Version \(version)", action: nil, keyEquivalent: "")  // no action: grey, only to read
+        }
     }
 
     @objc private func copyLastDictation() { if let last = controller.settings.history.first { copyToClipboard(last.text) } }
