@@ -65,7 +65,7 @@ public final class DictationController: ObservableObject {
 
     func refreshPermissions() {
         let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, apps = Permissions.allApps
-        if let hotkey, !hotkey.isRunning, apps { log.info("key listener started: \(hotkey.start())") }
+        if let hotkey, !hotkey.isRunning, apps || InputSource.isUsed { log.info("key listener started: \(hotkey.start())") }
         if mic != micAllowed { micAllowed = mic }
         if apps != appsAllowed { appsAllowed = apps; log.info("access to all apps: \(apps)") }
     }
@@ -251,7 +251,7 @@ public final class DictationController: ObservableObject {
                 if Permissions.allApps || Permissions.questionIsOpen { return }
             }
             log.info("macOS did not ask, opening System Settings")
-            openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
+            openSystemSettings(Permissions.settingsPane)
         }
     }
 }

@@ -143,7 +143,7 @@ public struct SetupView: View {
         Form {
             Section {
                 PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
-                PermissionRow(name: "Access to all apps", why: "To notice the dictation key and paste into any app.", ok: controller.appsAllowed, ask: controller.askForAppsOrOpenSettings)
+                PermissionRow(name: Permissions.name, why: Permissions.why, ok: controller.appsAllowed, ask: controller.askForAppsOrOpenSettings)
                 AccessSteps(controller: controller)
             } footer: { note(Self.accessHelp) }
             Section { Button("How SayPill Protects Your Privacy…") { showPrivacy = true } }
@@ -156,6 +156,7 @@ public struct SetupView: View {
         }
     }
     static var accessHelp: String {
+        if InputSource.isUsed { return "SayPill becomes an input source, like an extra keyboard. It can’t control your apps, and it doesn’t look at what you type." }
         let use = "SayPill uses this access only to notice the dictation key, see where your cursor is, and paste your text there."
         if #available(macOS 27.3, *) { return "The warning looks alarming because macOS lists everything an app with this access could do. " + use }
         return use
@@ -236,6 +237,7 @@ struct AccessSteps: View {
     @ObservedObject var controller: DictationController
     struct Step { let text: LocalizedStringKey; var picture: AccessPicture.Window? }
     static var steps: [Step] {
+        if InputSource.isUsed { return [Step(text: "Click **Allow…** above and confirm if macOS asks."), Step(text: "If Keyboard settings open: **Edit…** next to Input Sources, then **+**, and choose **SayPill Test**.")] }
         if #available(macOS 27.3, *) {
             return [Step(text: "Click **Allow…** above. If the System Settings list opens, click **+** below the list and choose **SayPill**.", picture: .addApp),
                     Step(text: "Click **Override System Protections** on the left, not the coloured button.", picture: .choose),

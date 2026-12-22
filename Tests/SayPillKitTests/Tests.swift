@@ -280,6 +280,7 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         place.page = .history
         #expect(settings.place.page == .history)
     }
+    @Test func normalBuildsAreNoInputSource() { #expect(!InputSource.isUsed); #expect(Permissions.name == "Access to all apps") }
     @Test func menuOffersTheCheck() {
         #expect(Updates(info: nil).menuTitle == nil)
         #expect(Updates(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"], start: false).menuTitle == "Check for Updates…")

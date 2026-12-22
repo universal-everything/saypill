@@ -46,7 +46,7 @@ public struct SettingsView: View {
             }
             Section("Permissions") {
                 PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
-                PermissionRow(name: "Access to all apps", why: "To notice the dictation key, see where your cursor is, and paste your text there.",
+                PermissionRow(name: Permissions.name, why: InputSource.isUsed ? Permissions.why : "To notice the dictation key, see where your cursor is, and paste your text there.",
                               ok: controller.appsAllowed, ask: controller.askForAppsOrOpenSettings)
                 AccessSteps(controller: controller)
             }

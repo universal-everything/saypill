@@ -40,13 +40,15 @@ final class HotkeyMonitor {
 
     func start() -> Bool {
         guard !isRunning else { return true }
-        let mask = [CGEventType.flagsChanged, .keyDown, .keyUp].reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
+        // Without access to all apps, macOS lets us notice only keys like Fn and Option, and never hold them back.
+        let types: [CGEventType] = InputSource.isUsed ? [.flagsChanged] : [.flagsChanged, .keyDown, .keyUp]
+        let mask = types.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
         let callback: CGEventTapCallBack = { _, type, event, info in
             let me = Unmanaged<HotkeyMonitor>.fromOpaque(info!).takeUnretainedValue()
             return me.handle(type, event) ? nil : Unmanaged.passUnretained(event)
         }
         // The monitor lives as long as the app, so an unretained pointer is safe.
-        guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+        guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: InputSource.isUsed ? .listenOnly : .defaultTap,
                                            eventsOfInterest: mask, callback: callback,
                                            userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return false }
         lock.withLock { tap = port }

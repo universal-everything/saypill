@@ -15,6 +15,7 @@ enum Inserter {
             type(text, into: field)
             return .inserted
         }
+        if InputSource.isUsed { return InputSource.insert(text) }
         guard Permissions.allApps else { return .notAllowed }
         let target = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(target, 0.25)
@@ -35,6 +36,7 @@ enum Inserter {
     static func place() -> Place {
         guard let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier else { return .plain }
         guard app.processIdentifier != getpid() else { return .text }
+        if InputSource.isUsed { return .classify(bundleID: id, role: nil, windowTitle: nil) }
         let target = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(target, 0.25)
         let role = element(target, kAXFocusedUIElementAttribute).flatMap { attribute($0, kAXRoleAttribute) as? String }
