@@ -25,7 +25,7 @@ A small pill at the bottom of the screen shows what SayPill is doing. You can hi
 macOS 14 or later. Made for Macs with Apple silicon. The Intel version builds, but hasn't been tested on a real Intel Mac.
 
 ## Build it yourself
-You need Xcode with Swift 6.2 or later.
+You need Xcode with Swift 6.2 or later and the macOS 27.3 SDK or later.
 
 ```bash
 ./build.sh              # builds SayPill.app in this folder
