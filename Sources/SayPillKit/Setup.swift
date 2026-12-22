@@ -132,11 +132,11 @@ public struct SetupView: View {
     }
     private var subtitle: String {
         switch setup.step {
-        case .permissions where setup.switching: return "Your older version needed access to all apps. This one works with two much smaller permissions, so you can take the old one away."
-        case .permissions: return "Talk, and SayPill types it into whatever app you’re using. It runs entirely on this Mac: your voice and text are never sent anywhere."
-        case .model: return "It turns your voice into text on this Mac. After this download, SayPill works without the internet."
-        case .microphone: return "The bars should move while you talk and stay flat when you’re quiet."
-        case .practice: return "Click into the box, then dictate. In other apps it works the same way."
+        case .permissions where setup.switching: return controller.hasSwitched ? "You’re all set. SayPill now works with smaller permissions, and the old one is gone." : "This version works with smaller permissions. Please allow them here, then remove the old one."
+        case .permissions: return "Talk, and SayPill types it into the app you’re using. Everything happens on this Mac. Your voice and your text never leave it."
+        case .model: return "SayPill needs it to turn your voice into text. You only download it once. After that, SayPill works without the internet."
+        case .microphone: return "The bars should move when you talk and stay flat when you’re quiet."
+        case .practice: return "Click into the box and dictate something. It works the same way in all your other apps."
         }
     }
     private var nextLabel: String {
@@ -151,9 +151,9 @@ public struct SetupView: View {
     private var permissions: some View {
         Form {
             Section {
-                PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
+                PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
                 TypingPermission(controller: controller)
-            } footer: { note(Self.typingHelp) }
+            } footer: { if !InputSource.isAvailable { note(Self.accessHelp) } }
             if setup.switching { Section { OldAccess(controller: controller) } }
             if controller.fnClashes { Section { FnHint(controller: controller) } }
             Section { Button("How SayPill Protects Your Privacy…") { showPrivacy = true } }
@@ -164,9 +164,6 @@ public struct SetupView: View {
                 Button("Done") { showPrivacy = false }.keyboardShortcut(.defaultAction).padding(14)
             }.frame(width: 500, height: 520)
         }
-    }
-    static var typingHelp: String {
-        InputSource.isAvailable ? "SayPill types with SayPill Input, a small input source. macOS asks about it in Keyboard Settings and warns that input sources can see what you type. This one only adds your text." : accessHelp
     }
     static var accessHelp: String {
         let use = "SayPill uses this access only to notice the dictation key, see where your cursor is, and paste your text there."
@@ -188,10 +185,10 @@ public struct SetupView: View {
                     }
                 } label: { Text(settings.model.name); Text(settings.model.note) }
                 if let problem = controller.downloadProblem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
-            } footer: { note(controller.downloads[settings.model.id] != nil ? "You can continue while it downloads." : "You can switch to another model later in Settings.") }
+            } footer: { note(controller.downloads[settings.model.id] != nil ? "You can continue while it downloads." : "You can choose a different speech model later in Settings.") }
             Section {
                 LanguagePicker(settings: settings)
-            } footer: { note("Automatic also works if you switch between languages. If you only speak one, choosing it helps with short sentences.") }
+            } footer: { note("Choose Automatic if you speak more than one language. If you only speak one, choose it here. SayPill then understands short sentences better.") }
         }.formStyle(.grouped)
     }
 
@@ -274,8 +271,8 @@ struct TypingPermission: View {
     @ObservedObject var controller: DictationController
     var body: some View {
         if InputSource.isAvailable {
-            PermissionRow(name: "Notice the dictation key", why: "macOS calls this Input Monitoring. Switch on SayPill there. Other keys only matter while you dictate, such as Esc.", ok: controller.keysAllowed, ask: controller.askForKeys)
-            PermissionRow(name: "Type into your apps", why: "To put your text where the cursor is, like Apple’s own dictation.", ok: controller.inputAdded, ask: controller.askToType)
+            PermissionRow(name: "Dictation key", why: "Lets SayPill notice when you press \(controller.settings.trigger.label).", how: "Click Allow. In the list that opens, turn on the switch next to SayPill. If your Mac offers to quit and reopen SayPill, accept it.", ok: controller.keysAllowed, ask: controller.askForKeys)
+            PermissionRow(name: "Typing into your apps", why: "Lets SayPill put your words where your cursor is.", how: "Click Allow, then click Allow again when your Mac asks. It warns that the developer could see what you type. It shows this warning for every app of this kind. SayPill never saves or sends what you type.", ok: controller.inputAdded, ask: controller.askToType)
             if let problem = controller.inputProblem, !controller.inputAdded { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
         } else {
             PermissionRow(name: "Access to all apps", why: "To notice the dictation key and paste into any app.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings)
@@ -292,9 +289,9 @@ struct OldAccess: View {
         LabeledContent {
             if controller.fullAccess { Button("Remove", action: controller.giveUpOldAccess).disabled(!controller.inputAdded || !controller.keysAllowed) }
             else { Label("Removed", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
-        } label: { Text("Old access to all apps"); Text("No longer needed. Remove it once the others are allowed.") }
+        } label: { Text("Old permission from an earlier version"); Text(!controller.fullAccess ? "It’s gone. SayPill no longer has access to all your apps." : "An earlier version of SayPill needed access to all your apps. This version doesn’t. " + (controller.inputAdded && controller.keysAllowed ? "You can remove it now." : "Once you’ve allowed the permissions above, you can remove it here.")) }
         if controller.removeByHand, controller.fullAccess {
-            Label { Text("In System Settings, under **Privacy & Security > \(place)**, select **SayPill** and click **−** below the list.").fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "hand.point.right").foregroundStyle(.orange) }
+            Label { Text("Please remove it by hand. In System Settings, open **Privacy & Security**, then **\(place)**. Select **SayPill** and click **−** below the list.").fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "hand.point.right").foregroundStyle(.orange) }
         }
     }
 }
@@ -303,8 +300,8 @@ struct OldAccess: View {
 struct FnHint: View {
     @ObservedObject var controller: DictationController
     private var text: LocalizedStringKey {
-        controller.fnUse == .press ? "macOS also reacts to Fn. In Keyboard Settings, set **Press 🌐 key to** to **Do Nothing**."
-            : "Tapping Fn twice can also start Apple’s Dictation. In Keyboard Settings, set its **Shortcut** to **Off**."
+        controller.fnUse == .press ? "Your Mac also does something when you press Fn. To stop that, open Keyboard Settings and set **Press 🌐 key to** to **Do Nothing**."
+            : "Tapping Fn twice can also start Apple’s own dictation. To stop that, open Keyboard Settings, find **Dictation** and set **Shortcut** to **Off**."
     }
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
@@ -315,11 +312,18 @@ struct FnHint: View {
 }
 
 struct PermissionRow: View {
-    let name: String, why: String, ok: Bool, ask: () -> Void
+    let name: String, why: String
+    /// What to do, shown only until it is allowed.
+    var how: String?
+    let ok: Bool, ask: () -> Void
     var body: some View {
         LabeledContent {
             if ok { Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green) } else { Button("Allow…", action: ask) }
-        } label: { Text(name); Text(why) }
+        } label: {
+            Text(name)
+            Text(why)
+            if !ok, let how { Text(how).font(.callout).foregroundStyle(.primary) }
+        }
     }
 }
 

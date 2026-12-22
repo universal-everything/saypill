@@ -44,8 +44,12 @@ public enum Screenshots {
         let fresh = DictationController(settings: settings)
         try save(backdrop { picture(window("Set Up SayPill", size: CGSize(width: 580, height: 640), before: { fresh.micAllowed = true; fresh.keysAllowed = false; fresh.inputAdded = false; fresh.fullAccess = false; fresh.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: fresh, from: .permissions)) }) }, folder.appendingPathComponent("setup.png"))
 
-        let old = DictationController(settings: settings)
-        try save(backdrop { picture(window("SayPill", size: CGSize(width: 580, height: 640), before: { old.micAllowed = true; old.keysAllowed = true; old.inputAdded = true; old.fullAccess = true; old.removeByHand = true; old.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: old, switching: true)) }) }, folder.appendingPathComponent("switch.png"))
+        // What people see who come from a version with access to all apps.
+        for (n, (keys, input, full, byHand)) in [(false, false, true, false), (true, false, true, false), (true, true, true, false), (true, true, false, false), (true, true, true, true)].enumerated() {
+            let old = DictationController(settings: settings)
+            let shot = window("SayPill", size: CGSize(width: 580, height: 640), before: { old.micAllowed = true; old.keysAllowed = keys; old.inputAdded = input; old.fullAccess = full; old.removeByHand = byHand; old.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: old, switching: true)) }
+            try save(backdrop { picture(shot) }, folder.appendingPathComponent("switch-\(n + 1).png"))
+        }
 
         for page in [SettingsView.Page.general, .models, .privacy] {
             let c = DictationController(settings: settings)

@@ -47,8 +47,16 @@ import Testing
     @Test func longStretchesAreSplitWithAndWithoutTheModel() async {
         let text = "One is here. Two is here. Three is here. Four is here. Five is here. Six is here. Seven is here."
         #expect(await email(text, breaks: [4], .text) == "One is here. Two is here. Three is here. Four is here.\n\nFive is here. Six is here. Seven is here.")
-        #expect(await email(text, .text) == "One is here. Two is here. Three is here.\n\nFour is here. Five is here. Six is here. Seven is here.")
+        #expect(await email(text, .text) == "One is here. Two is here. Three is here. Four is here.\n\nFive is here. Six is here. Seven is here.")
         #expect(await email(text, breaks: [99, 0, -3, 1, 6], .text) == email(text, .text), "useless answers are ignored")
+    }
+    /// Chats and browsers: SayPill can't see that it is Gmail, so length decides.
+    @Test func longTextIsReadableInEveryApp() async {
+        let long = "The first page says thirty days and the second page says fourteen, which is a bit confusing for everybody here."
+        #expect(await email([long, long, "Can you ask them?", "Thanks a lot.", "Bye."].joined(separator: " "), .text) == "\(long)\n\n\(long) Can you ask them? Thanks a lot. Bye.")
+        #expect(await email("Hi Tom, \(long) \(long) \(long)", breaks: [1], .text) == "Hi Tom,\n\n\(long)\n\n\(long) \(long)")
+        for short in ["Hi Anna, are you coming?", "Can you bring the charger? Mine is broken. Thanks.", long + " Okay."] { #expect(await email(short, .text) == short) }
+        #expect(await email(String(repeating: "word ", count: 90) + "end.", .text) == String(repeating: "word ", count: 90) + "end.", "one long sentence stays whole")
     }
     @Test func newSubjectsStartAParagraph() async {
         let english = ["The rent is a bit high.", "It has a balcony.", "About the car, it is fixed.", "It cost a lot.", "Let me know what you think."]

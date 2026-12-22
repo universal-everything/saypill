@@ -42,44 +42,44 @@ public struct SettingsView: View {
             Section {
                 LabeledContent { Button("Privacy…") { place.page = .privacy } } label: {
                     Label("Runs entirely on this Mac", systemImage: "lock.fill")
-                    Text("Your voice and text are never sent anywhere.")
+                    Text("Your voice and your text never leave it.")
                 }
             }
             Section("Permissions") {
-                PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
+                PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
                 TypingPermission(controller: controller)
                 if controller.fnClashes { FnHint(controller: controller) }
                 if controller.hasOldAccess {
-                    LabeledContent { Button("Switch…", action: showSwitch) } label: { Text("SayPill still has access to all apps"); Text("An older version needed it. This one works with less.") }
+                    LabeledContent { Button("Switch…", action: showSwitch) } label: { Text("Old permission from an earlier version"); Text("An earlier version of SayPill needed access to all your apps. This version doesn’t. You can remove it now.") }
                 }
             }
             Section("Dictation") {
                 Picker("Dictation key", selection: $settings.trigger) { ForEach(TriggerKey.allCases) { Text($0.label).tag($0) } }
-                LabeledContent("Hold the key", value: "Talk, then let go")
-                LabeledContent("Tap twice, or key + Space", value: "Keeps recording until you tap again")
-                LabeledContent("Esc", value: "Discard")
+                LabeledContent("Hold the key", value: "Records until you let go")
+                LabeledContent("Tap the key twice", value: "Records until you tap it again")
+                LabeledContent("Press Esc", value: "Cancels the recording")
                 LanguagePicker(settings: settings)
                 Toggle(isOn: $settings.formatting) {
-                    Text("Format the text")
-                    Text("Emails get their greeting, paragraphs and sign-off on separate lines, and long dictations get paragraphs. Your words stay the same. Say “new paragraph” or “new line” to add one yourself.")
+                    Text("Add paragraphs for me")
+                    Text("SayPill splits longer dictations into short paragraphs in every app. It also puts greetings and sign-offs on their own lines. Your words stay the same. You can also say “new paragraph” or “new line” yourself.")
                 }
             }
             Section("App") {
                 Toggle(isOn: $settings.showBar) {
-                    Text("Show the pill when not in use")
-                    Text("When this is off, the pill only appears while you dictate or when there’s a message.")
+                    Text("Always show the pill")
+                    Text("If you turn this off, you only see the pill while you dictate or when SayPill has a message for you.")
                 }
                 Toggle("Play sounds", isOn: $settings.sounds)
-                Toggle("Open at login", isOn: Binding(get: { settings.openAtLogin }, set: { settings.openAtLogin = $0 }))
+                Toggle("Open SayPill when I log in", isOn: Binding(get: { settings.openAtLogin }, set: { settings.openAtLogin = $0 }))
                 if updates.isAvailable {
                     Toggle(isOn: Binding(get: { updates.automatic }, set: { updates.automatic = $0 })) {
-                        Text("Look for updates once a day")
-                        Text("Only asks whether there’s a new version. You decide when to install it.")
+                        Text("Check for updates once a day")
+                        Text("SayPill tells you when there’s a new version. You decide when to install it.")
                     }
                     Button(updates.menuTitle ?? "", action: updates.check)
                 }
                 Button("Show Setup Again…", action: showSetup)
-                if controller.inputAdded { Button("Remove SayPill Input…", action: controller.stopTyping) }
+                if controller.inputAdded { Button("Stop SayPill from Typing into Apps", action: controller.stopTyping) }
             }
         }.formStyle(.grouped)
     }
@@ -102,11 +102,11 @@ public struct SettingsView: View {
                 }
             }
             Section {
-                Picker("Free the memory after", selection: $settings.idleMinutes) {
+                Picker("Free up memory after", selection: $settings.idleMinutes) {
                     Text("1 minute").tag(1); Text("5 minutes").tag(5); Text("15 minutes").tag(15); Text("Never").tag(0)
                 }
             } footer: {
-                Text("A loaded model uses about 600 MB. After a break it loads again while you start talking.")
+                Text("SayPill uses about 600 MB of memory while it’s ready to listen. If you don’t dictate for a while, it frees that memory. It gets ready again as soon as you start talking.")
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
         }.formStyle(.grouped)
@@ -124,9 +124,9 @@ public struct SettingsView: View {
                             .buttonStyle(.borderless).accessibilityLabel("Remove")
                     }
                 }
-                Button("Add correction") { settings.corrections.append(Correction(heard: "", write: "")) }
-            } header: { Text("When the model hears this, write that") } footer: {
-                Text("Whole words only. Also handy as shortcuts: “my email” can become your address.")
+                Button("Add Correction") { settings.corrections.append(Correction(heard: "", write: "")) }
+            } header: { Text("When SayPill hears this, it writes that") } footer: {
+                Text("Use this for names and words that SayPill gets wrong. It also works for shortcuts: say “my email”, and SayPill writes your email address.")
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
         }.formStyle(.grouped)
@@ -136,13 +136,13 @@ public struct SettingsView: View {
         Form {
             Section {
                 Toggle("Keep the last 200 dictations on this Mac", isOn: $settings.keepHistory)
-                if !settings.history.isEmpty { Button("Clear history", role: .destructive) { settings.history = [] } }
+                if !settings.history.isEmpty { Button("Delete All", role: .destructive) { settings.history = [] } }
             } footer: {
-                Text("History lets you copy a dictation again. It’s stored only on this Mac and is left out of Time Machine backups. New dictations replace the oldest, and turning this off deletes all of them.")
+                Text("Here you can copy earlier dictations again. They’re saved only on this Mac and are not part of your Time Machine backups. After 200, each new dictation replaces the oldest one. If you turn this off, all saved dictations are deleted.")
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
             Section {
-                if settings.history.isEmpty { Text("Nothing here yet").foregroundStyle(.secondary) }
+                if settings.history.isEmpty { Text("Your dictations will appear here.").foregroundStyle(.secondary) }
                 ForEach(settings.history) { entry in
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {

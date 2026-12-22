@@ -1,5 +1,7 @@
 - SayPill no longer needs control over your Mac. It notices Fn with Input Monitoring and types through a small input source, like Apple's own dictation.
 - Setup is shorter: no more warnings to click through.
 - If macOS also uses the Fn key, SayPill tells you which setting to change.
+- Longer dictations are split into short paragraphs in every app, not only in emails.
+- The settings are written in plain language.
 - The menu bar menu shows the version.
 - Coming from an older version? SayPill shows you once how to allow the two smaller permissions and remove the old one with a click.

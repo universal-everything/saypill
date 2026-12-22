@@ -25,12 +25,12 @@ public struct SpeechModel: Identifiable, Sendable {
     let load: @Sendable (URL) async throws -> SpeechEngine
 
     public static let all: [SpeechModel] = [
-        SpeechModel(id: "nano", name: "Cohere Transcribe 2.0 Nano", note: "Recommended. Leaves out “um” and “uh”. 14 languages.",
+        SpeechModel(id: "nano", name: "Cohere Transcribe 2.0 Nano", note: "Best for most people. It leaves out “um” and “uh”, and understands 14 languages.",
                     repo: "FluidInference/cohere-transcribe-2.0-nano-coreml", subfolder: "q8/",
                     files: ["cohere_encoder_v3.mlmodelc", "cohere_decoder_cache_external_v5_int8.mlmodelc", "cohere_cross_kv.mlmodelc", "vocab.json"],
                     megabytes: 455, credit: "By Cohere, Apache 2.0. Core ML version by FluidInference.",
                     languages: sorted([.en, .de, .fr, .es, .it, .pt, .nl, .pl, .el, .ar, .ja, .zh, .vi, .ko]), load: { try await NanoEngine(folder: $0) }),
-        SpeechModel(id: "parakeet-ultra-coreml", name: "Parakeet Ultra", note: "Faster, but larger. 25 languages.",
+        SpeechModel(id: "parakeet-ultra-coreml", name: "Parakeet Ultra", note: "This one is faster and understands 25 languages, but it’s a bigger download.",
                     repo: "FluidInference/parakeet-ultra-coreml", subfolder: "",
                     files: ["Encoder.mlmodelc", "Decoder.mlmodelc", "JointDecisionv3.mlmodelc", "Preprocessor.mlmodelc",
                             "parakeet_vocab.json", "parakeet_v3_vocab.json", "config.json"],

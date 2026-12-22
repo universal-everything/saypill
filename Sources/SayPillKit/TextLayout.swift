@@ -36,10 +36,9 @@ enum TextLayout {
             var body = block.text
             if i == 0 { (greeting, body) = splitGreeting(body) }
             if i == blocks.count - 1 { (body, closing) = splitClosing(body) }
-            // Outside email apps, only something that has both is clearly an email.
-            if i == 0 || i == blocks.count - 1, place != .email, blocks.count == 1, greeting == nil || closing == nil { greeting = nil; closing = nil; body = block.text }
-            if blocks.count > 1, place != .email { greeting = nil; closing = nil; body = block.text }
-            let paragraphs = await paragraphs(body, minimum: place == .email || greeting != nil ? 4 : 6, findBreaks)
+            // SayPill can't see whether a browser shows an email or a chat. A short "Hi Anna, are you coming?" stays on one line there.
+            if place != .email, !isLong(text), greeting == nil || closing == nil { greeting = nil; closing = nil; body = block.text }
+            let paragraphs = await paragraphs(body, findBreaks)
             if !paragraphs.isEmpty { blocksOut.append((blocksOut.isEmpty ? "" : block.separator) + paragraphs) }
         }
         return [greeting, blocksOut.isEmpty ? nil : blocksOut.joined(), closing].compactMap { $0 }.joined(separator: "\n\n")
@@ -47,16 +46,25 @@ enum TextLayout {
 
     // MARK: Paragraphs
 
+    /// More than this in one piece is tiring to read, in any app.
+    static let longParagraph = 280, mostSentences = 4
+    private static func isLong(_ text: String) -> Bool { text.count > longParagraph || sentences(text).count > mostSentences }
+
     /// Phrases like "About the…" decide first. Only a long stretch without any is worth asking the language model about.
-    private static func paragraphs(_ text: String, minimum: Int, _ findBreaks: Finder) async -> String {
+    private static func paragraphs(_ text: String, _ findBreaks: Finder) async -> String {
         let all = sentences(text)
-        guard all.count >= minimum else { return text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard all.count >= 4 || all.count > 1 && text.count > longParagraph else { return text.trimmingCharacters(in: .whitespacesAndNewlines) }
         var starts = topicBreaks(all)
-        if longStretch(starts, count: all.count) != nil {
+        if longStretch(starts, all) != nil {
             let suggested = await findBreaks(all)
-            while let (a, b) = longStretch(starts, count: all.count) {
-                let middle = (a + b) / 2, inside = (suggested ?? []).filter { $0 >= a + 2 && $0 <= b - 2 }
-                starts.insert(inside.min { abs($0 - middle) < abs($1 - middle) } ?? middle)
+            while let (a, b) = longStretch(starts, all) {
+                // As even as possible, by length rather than by number of sentences.
+                func lopsided(_ i: Int) -> Int { abs(all[a..<i].reduce(0) { $0 + $1.count } - all[i..<b].reduce(0) { $0 + $1.count }) }
+                func stands(_ part: ArraySlice<String>) -> Bool { part.count > 1 || part.first!.count >= 80 }  // no tiny paragraphs
+                let possible = (a + 1..<b).filter { stands(all[a..<$0]) && stands(all[$0..<b]) }
+                let good = possible.filter { (suggested ?? []).contains($0) }
+                guard let best = (good.isEmpty ? possible : good).min(by: { lopsided($0) < lopsided($1) }) else { break }
+                starts.insert(best)
             }
         }
         var out = all[0]
@@ -64,10 +72,12 @@ enum TextLayout {
         return out
     }
 
-    /// The first paragraph of more than five sentences, as start and end.
-    private static func longStretch(_ starts: Set<Int>, count: Int) -> (Int, Int)? {
-        let edges = [0] + starts.sorted() + [count]
-        return zip(edges, edges.dropFirst()).first { $1 - $0 > 5 }
+    /// The first paragraph that is too long and can be split, as start and end.
+    private static func longStretch(_ starts: Set<Int>, _ all: [String]) -> (Int, Int)? {
+        let edges = [0] + starts.sorted() + [all.count]
+        return zip(edges, edges.dropFirst()).first { a, b in
+            b - a > mostSentences || b - a > 1 && all[a..<b].reduce(0, { $0 + $1.count + 1 }) > longParagraph && (b - a > 2 || all[a..<b].allSatisfy { $0.count >= 80 })
+        }
     }
 
     static func sentences(_ text: String) -> [String] {

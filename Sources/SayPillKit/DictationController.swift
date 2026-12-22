@@ -176,7 +176,7 @@ public final class DictationController: ObservableObject {
                 if !text.isEmpty { practiced.insert(done.style) }
                 await deliver(text)
             } catch {
-                show("Transcription failed: \(error.localizedDescription)")
+                log.error("transcription failed: \(error.localizedDescription)"); show("That didn’t work. Please try again")
             }
         }
     }
@@ -196,10 +196,10 @@ public final class DictationController: ObservableObject {
         log.info("insert: \(String(describing: outcome), privacy: .public)")
         switch outcome {
         case .inserted: break
-        case .passwordField: show("Password entry is active, so nothing was typed")
+        case .passwordField: show("SayPill doesn’t type into password fields")
         case .notAllowed:
             copyToClipboard(text, onlyThisMac: true)
-            show(.pasteYourself("SayPill needs access. For now, press"), seconds: Self.pasteNoteSeconds)
+            show(.pasteYourself("SayPill can’t type yet. For now, press"), seconds: Self.pasteNoteSeconds)
             if !InputSource.isAvailable, !askedForApps { askForApps() }  // once per launch, not after every dictation
         case .nowhereToPaste:
             copyToClipboard(text, onlyThisMac: true)

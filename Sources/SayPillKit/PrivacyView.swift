@@ -11,20 +11,20 @@ struct PrivacyView: View {
     var body: some View {
         Form {
             Section {
-                fact("lock.fill", "Everything runs on this Mac", "Your voice becomes text on this Mac. SayPill has no account, no server, no tracking and no ads.")
-                fact("waveform", "Sound is never saved", "It stays in memory while you dictate and is then dropped.")
-                fact("network", "Online only for downloads", "SayPill connects to huggingface.co when you download a speech model, and asks saypill.universaleverything.io once a day whether there’s an update, which it gets from GitHub. Your voice and text are never part of that. You can turn off the daily check under General.")
+                fact("lock.fill", "Everything runs on this Mac", "Your voice is turned into text right here. SayPill has no accounts, no tracking and no ads.")
+                fact("waveform", "Your voice is never saved", "SayPill keeps the sound only until it has turned it into text. Then it’s gone.")
+                fact("network", "When SayPill goes online", "It downloads speech models from huggingface.co. Once a day, it asks saypill.universaleverything.io whether there’s an update, and updates come from GitHub. Your voice and your text are never sent. You can turn off the daily check under General.")
             }
             Section("What SayPill looks at") {
-                fact("keyboard", "Keys", "To notice the dictation key, and while you dictate, whether you press another key, such as Esc. What you type is never stored.")
-                fact("text.cursor", "The place you dictate into", "Which app it is and the character before the cursor. If SayPill still has access to all apps from an older version, also what kind of field it is and the window title in browsers, to recognise email. None of it is stored.")
-                fact("text.alignleft", "Formatting", "For long dictations on macOS 26 or later, Apple’s language model on this Mac may help find the paragraphs.")
+                fact("keyboard", "Your keyboard", "SayPill notices when you press the dictation key. While you dictate, it also notices other keys, so that you can cancel with Esc. It never saves what you type.")
+                fact("text.cursor", "Where your text goes", "SayPill checks which app you’re using, so that the text fits: emails get a greeting line, and Terminal gets no line breaks. It also checks the character before your cursor, to know whether a space is missing. It never saves any of this." + (Permissions.allApps ? " Because it still has access to all your apps, it also checks what kind of text field you’re in and the window title in your browser." : ""))
+                fact("text.alignleft", "Paragraphs", "On macOS 26 or later, Apple’s AI can help split long dictations into paragraphs. That also happens on this Mac.")
             }
-            Section("What SayPill stores") {
-                fact("clock", "History", "Your last 200 dictations, only on this Mac and left out of Time Machine backups. You can turn this off or clear it under History.")
-                fact("gearshape", "Settings and corrections", "Also only on this Mac.")
+            Section("What SayPill saves") {
+                fact("clock", "History", "SayPill saves your last 200 dictations, so that you can copy them again. They stay on this Mac and are not part of your Time Machine backups. You can delete them or turn this off under History.")
+                fact("gearshape", "Settings and corrections", "These also stay on this Mac.")
             }
-            Section { Link(destination: Links.sourceCode) { Label("Check it yourself: read the source code", systemImage: "chevron.left.forwardslash.chevron.right") } }
+            Section { Link(destination: Links.sourceCode) { Label("Check it yourself: SayPill’s code is public", systemImage: "chevron.left.forwardslash.chevron.right") } }
         }.formStyle(.grouped)
     }
     private func fact(_ icon: String, _ title: String, _ text: String) -> some View {

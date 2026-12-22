@@ -11,11 +11,11 @@ struct Credit: Identifiable {
     static let all = [
         Credit(name: "FluidAudio", by: "FluidInference", use: "Runs the speech models. Included unchanged.", license: "Apache 2.0",
                source: URL(string: "https://github.com/FluidInference/FluidAudio")!, licenseURL: apache),
-        Credit(name: "Sparkle", by: "Andy Matuschak, the Sparkle Project and contributors", use: "Finds and installs updates. Included unchanged, without its two sandbox helpers.", license: "MIT and others",
+        Credit(name: "Sparkle", by: "Andy Matuschak, the Sparkle Project and contributors", use: "Finds and installs updates. Included unchanged, except for two parts that SayPill doesn’t need.", license: "MIT and others",
                source: URL(string: "https://github.com/sparkle-project/Sparkle")!, licenseURL: URL(string: "https://github.com/sparkle-project/Sparkle/blob/2.11.0/LICENSE")!),
-        Credit(name: "Cohere Transcribe 2.0 Nano", by: "Cohere and Cohere Labs", use: "Speech model, downloaded when you choose it. Converted to Core ML by FluidInference.", license: "Apache 2.0",
+        Credit(name: "Cohere Transcribe 2.0 Nano", by: "Cohere and Cohere Labs", use: "A speech model. SayPill downloads it only if you choose it. FluidInference converted it for Macs (Core ML).", license: "Apache 2.0",
                source: URL(string: "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano")!, licenseURL: apache),
-        Credit(name: "Parakeet Ultra", by: "Moondream, based on Parakeet TDT 0.6B v3 by NVIDIA", use: "Speech model, downloaded when you choose it. Converted to Core ML by FluidInference.", license: "CC BY 4.0",
+        Credit(name: "Parakeet Ultra", by: "Moondream, based on Parakeet TDT 0.6B v3 by NVIDIA", use: "A speech model. SayPill downloads it only if you choose it. FluidInference converted it for Macs (Core ML).", license: "CC BY 4.0",
                source: URL(string: "https://huggingface.co/moondream/parakeet-ultra")!, licenseURL: URL(string: "https://creativecommons.org/licenses/by/4.0/")!),
     ]
     /// The full Apache licence travels inside the app, as it requires.
@@ -42,7 +42,7 @@ struct AboutView: View {
                 }
                 LabeledContent("Publisher") { Link("Universal Everything GmbH", destination: Links.publisher) }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Anyone may read, build and use the source code, but not to make a competing product.").font(.callout).foregroundStyle(.secondary)
+                    Text("SayPill’s code is public. Anyone may read, build and use it, but not to make a competing product.").font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 14) { Link("Source code", destination: Links.sourceCode); Link("Licence: PolyForm Shield 1.0.0", destination: Links.license) }.font(.callout)
                 }
