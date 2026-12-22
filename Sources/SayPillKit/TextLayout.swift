@@ -100,7 +100,7 @@ enum TextLayout {
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             let whole = Range(match.range, in: text)!, command = text[Range(match.range(at: 1), in: text)!].lowercased()
             let before = text[start..<whole.lowerBound].trimmingCharacters(in: .whitespaces)
-            if !before.isEmpty { out.append((separator, before)) }
+            if !before.isEmpty { out.append((separator, out.isEmpty ? before : capitalized(before))) }
             separator = command.hasSuffix("paragraph") || command.hasSuffix("absatz") ? "\n\n" : "\n"
             start = whole.upperBound
         }

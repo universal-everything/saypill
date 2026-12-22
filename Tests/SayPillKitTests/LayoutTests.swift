@@ -42,6 +42,7 @@ import Testing
         #expect(await email("Das ist eins. Neue Zeile. Das ist zwei.", .text) == "Das ist eins.\nDas ist zwei.")
         #expect(await email("Erster Teil. Neuer Absatz. Zweiter Teil.", .text) == "Erster Teil.\n\nZweiter Teil.")
         #expect(await email("We sell a new line of shoes.", .text) == "We sell a new line of shoes.")
+        #expect(await email("Milk, new line, eggs, new line, bread.", .text) == "Milk,\nEggs,\nBread.")
         #expect(await email("Hi Anna, all good. New paragraph. See you. Best regards, Tom") == "Hi Anna,\n\nAll good.\n\nSee you.\n\nBest regards,\nTom")
     }
     @Test func longStretchesAreSplitWithAndWithoutTheModel() async {
