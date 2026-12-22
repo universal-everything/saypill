@@ -40,13 +40,14 @@ import Testing
         guard let first = dark.first, let last = dark.last else { return (0, 0, view.bounds.width) }
         return (Double(last - first + 1) / scale, (Double(first + last + 1) / 2 / scale) - view.bounds.width / 2, view.bounds.width)
     }
-    @Test func growsAndShrinksSmoothlyInPlace() async throws {
+    @Test(arguments: [false, true]) func growsAndShrinksInPlace(reduceMotion: Bool) async throws {
         let name = "saypill-grow-test", store = UserDefaults(suiteName: name)!, folder = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { store.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: folder) }
         let controller = DictationController(settings: Settings(store: store, folder: folder))
         let bar = BarPanel(controller: controller, openSettings: {})
         defer { bar.panel.orderOut(nil) }
+        bar.reduceMotion = { reduceMotion }
         try await Task.sleep(for: .milliseconds(400))
         #expect(abs(pill(bar).width - 42) < 3 && pill(bar).window == 72)
         for (phase, target) in [(DictationController.Phase.recording(handsFree: false), 124.0), (.recording(handsFree: true), 184), (.idle, 42)] {
@@ -60,7 +61,7 @@ import Testing
                 #expect(abs(now.offset) < 1.5, "stays centred, was off by \(now.offset)")
             }
             let between = Set(widths.filter { $0 > min(start, target) + 4 && $0 < max(start, target) - 4 })
-            #expect(between.count >= 3, "\(start) to \(target): \(widths)")
+            #expect(reduceMotion ? between.isEmpty : between.count >= 3, "\(start) to \(target): \(widths)")
             #expect(abs(widths.last! - target) < 3, "ends at \(widths.last!)")
         }
         #expect(pill(bar).window == 72, "the idle window covers no more than the small pill")

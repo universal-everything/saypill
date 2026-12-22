@@ -174,6 +174,8 @@ final class BarPanel {
     private var room = CGSize.zero
     private var changes = 0
     private static let duration = 0.22
+    /// People who turned on "Reduce motion" see the new size at once.
+    var reduceMotion = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     init(controller: DictationController, openSettings: @escaping () -> Void) {
         self.controller = controller
@@ -204,7 +206,7 @@ final class BarPanel {
         }
         let size = BarView.size(for: phase)
         changes += 1
-        let mine = changes, animated = phase != stage.phase && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let mine = changes, animated = phase != stage.phase && !reduceMotion()
         place(CGSize(width: max(size.width, room.width), height: max(size.height, room.height)))
         if !hide { panel.orderFrontRegardless() }
         withAnimation(animated ? .smooth(duration: Self.duration) : nil) { stage.phase = phase }
