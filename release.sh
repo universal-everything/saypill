@@ -18,7 +18,12 @@ codesign --verify --strict --deep dist/disk/SayPill.app
 VERSION=$(defaults read "$PWD/dist/disk/SayPill.app/Contents/Info" CFBundleShortVersionString)
 BUILD=$(defaults read "$PWD/dist/disk/SayPill.app/Contents/Info" CFBundleVersion)
 ln -s /Applications dist/disk/Applications
-hdiutil create -quiet -volname SayPill -srcfolder dist/disk -format UDZO -ov dist/SayPill.dmg
+# macOS sometimes fails here for a moment, so try up to three times.
+for TRY in 1 2 3; do
+  hdiutil create -volname SayPill -srcfolder dist/disk -format UDZO -ov dist/SayPill.dmg && break
+  [[ $TRY == 3 ]] && { echo "Could not create dist/SayPill.dmg." >&2; exit 1; }
+  sleep 5
+done
 codesign --timestamp --sign "$ID" dist/SayPill.dmg
 if [[ "$1" != notarize ]]; then echo "Not notarized yet: run ./release.sh notarize to send it to Apple."; exit; fi
 xcrun notarytool submit dist/SayPill.dmg --keychain-profile saypill --wait
