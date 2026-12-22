@@ -2,13 +2,14 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>SayPill</title>
 <item>
-<title>SayPill 0.1.2</title>
-<pubDate>Mon, 21 Dec 2026 23:00:01 +0000</pubDate>
-<sparkle:version>3</sparkle:version>
-<sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
+<title>SayPill 0.1.3</title>
+<pubDate>Tue, 22 Dec 2026 19:20:43 +0000</pubDate>
+<sparkle:version>4</sparkle:version>
+<sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<description sparkle:format="markdown"><![CDATA[- SayPill now looks for updates once a day and installs them when you say so. You can turn this off in the settings.]]></description>
-<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.1.2/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="bsFkicVvv1OVVOXsd8KGCIb8kYaWFa/0TtkjCbPY/luyMV0eMPU86APUBwXh31Co/RVCTV+GCjfIRN2QJwYpCQ==" length="7340027" />
+<description sparkle:format="markdown"><![CDATA[- The menu bar menu now has “History…” and “Check for Updates…”.
+- If your Mac is offline, the update check says so.]]></description>
+<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.1.3/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="R9IIJ6ApUFluMkCROcfHTb0k/IsCleW7ULGutvFHJOsAjxULWaZJkcYsu/joZTVGcJuevxRyfe9zV1nPFEr4BA==" length="7350680" />
 </item>
 </channel>
 </rss>
