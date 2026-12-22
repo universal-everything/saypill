@@ -17,7 +17,7 @@ struct PrivacyView: View {
             }
             Section("What SayPill looks at") {
                 fact("keyboard", "Keys", "To notice the dictation key, and while you dictate, whether you press another key, such as Esc. What you type is never stored.")
-                fact("text.cursor", "The place you dictate into", "Which app it is and the character before the cursor. If you gave SayPill access to all apps, also what kind of field it is and the window title in browsers, to recognise email. None of it is stored.")
+                fact("text.cursor", "The place you dictate into", "Which app it is and the character before the cursor. If SayPill still has access to all apps from an older version, also what kind of field it is and the window title in browsers, to recognise email. None of it is stored.")
                 fact("text.alignleft", "Formatting", "For long dictations on macOS 26 or later, Apple’s language model on this Mac may help find the paragraphs.")
             }
             Section("What SayPill stores") {

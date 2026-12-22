@@ -12,11 +12,12 @@ public struct SettingsView: View {
     @ObservedObject var settings: Settings
     @ObservedObject var updates: Updates
     var showSetup: () -> Void
+    var showSwitch: () -> Void
     @ObservedObject var place: SettingsPlace
 
-    init(controller: DictationController, updates: Updates? = nil, page: Page = .general, place: SettingsPlace? = nil, showSetup: @escaping () -> Void = {}) {
+    init(controller: DictationController, updates: Updates? = nil, page: Page = .general, place: SettingsPlace? = nil, showSetup: @escaping () -> Void = {}, showSwitch: @escaping () -> Void = {}) {
         self.updates = updates ?? Updates(info: nil)
-        self.controller = controller; settings = controller.settings; self.place = place ?? SettingsPlace(page); self.showSetup = showSetup
+        self.controller = controller; settings = controller.settings; self.place = place ?? SettingsPlace(page); self.showSetup = showSetup; self.showSwitch = showSwitch
     }
 
     public var body: some View {
@@ -48,6 +49,9 @@ public struct SettingsView: View {
                 PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
                 TypingPermission(controller: controller)
                 if controller.fnClashes { FnHint(controller: controller) }
+                if controller.hasOldAccess {
+                    LabeledContent { Button("Switch…", action: showSwitch) } label: { Text("SayPill still has access to all apps"); Text("An older version needed it. This one works with less.") }
+                }
             }
             Section("Dictation") {
                 Picker("Dictation key", selection: $settings.trigger) { ForEach(TriggerKey.allCases) { Text($0.label).tag($0) } }
@@ -75,16 +79,7 @@ public struct SettingsView: View {
                     Button(updates.menuTitle ?? "", action: updates.check)
                 }
                 Button("Show Setup Again…", action: showSetup)
-            }
-            if InputSource.isAvailable {
-                Section {
-                    DisclosureGroup("More access (optional)") {
-                        PermissionRow(name: "Access to all apps", why: "Keeps Fn and Esc from other apps, and recognises email in your browser.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings)
-                        if !controller.fullAccess { Text(SetupView.accessHelp).font(.callout).foregroundStyle(.secondary) }
-                        AccessSteps(controller: controller)
-                        if InputSource.isAdded { LabeledContent("SayPill Input, the input source that types for SayPill") { Button("Remove", action: controller.stopTyping) } }
-                    }
-                }
+                if controller.inputAdded { Button("Remove SayPill Input…", action: controller.stopTyping) }
             }
         }.formStyle(.grouped)
     }

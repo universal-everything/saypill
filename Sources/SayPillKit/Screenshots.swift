@@ -42,11 +42,14 @@ public enum Screenshots {
 
         InputSource.isAvailable = true  // as in a signed app
         let fresh = DictationController(settings: settings)
-        try save(backdrop { picture(window("Welcome to SayPill", size: CGSize(width: 580, height: 560), before: { fresh.micAllowed = true; fresh.appsAllowed = false }) { SetupView(setup: SetupModel(controller: fresh, from: .permissions)) }) }, folder.appendingPathComponent("setup.png"))
+        try save(backdrop { picture(window("Set Up SayPill", size: CGSize(width: 580, height: 640), before: { fresh.micAllowed = true; fresh.keysAllowed = false; fresh.inputAdded = false; fresh.fullAccess = false; fresh.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: fresh, from: .permissions)) }) }, folder.appendingPathComponent("setup.png"))
+
+        let old = DictationController(settings: settings)
+        try save(backdrop { picture(window("SayPill", size: CGSize(width: 580, height: 640), before: { old.micAllowed = true; old.keysAllowed = true; old.inputAdded = true; old.fullAccess = true; old.removeByHand = true; old.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: old, switching: true)) }) }, folder.appendingPathComponent("switch.png"))
 
         for page in [SettingsView.Page.general, .models, .privacy] {
             let c = DictationController(settings: settings)
-            let shot = window("SayPill", size: CGSize(width: 560, height: 560), before: { c.micAllowed = true; c.appsAllowed = true }) { SettingsView(controller: c, page: page) }
+            let shot = window("SayPill", size: CGSize(width: 560, height: 560), before: { c.micAllowed = true; c.keysAllowed = true; c.inputAdded = true; c.fullAccess = false; c.fnUse = .nothing }) { SettingsView(controller: c, page: page) }
             try save(backdrop { picture(shot) }, folder.appendingPathComponent("settings-\(page.rawValue.lowercased()).png"))
         }
     }

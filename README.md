@@ -36,7 +36,7 @@ NETWORK_TESTS=1 swift test   # also tests the model download
 
 `./.build/release/saypill-dev screenshots <folder>` draws the pictures above again (after `swift build -c release`).
 
-SayPill needs the microphone and types through SayPill Input, a small input source of the same kind as Apple's dictation. It can put text at the cursor, but can't control other apps. SayPill copies it to `~/Library/Input Methods`; you can remove it in the settings under General. The two check each other's signature, so no other program can type through it.
+SayPill needs the microphone, Input Monitoring to notice the dictation key, and types through SayPill Input, a small input source of the same kind as Apple's dictation. It can put text at the cursor, but can't control other apps. SayPill copies it to `~/Library/Input Methods`; you can remove it in the settings under General. The two check each other's signature, so no other program can type through it.
 
 Without an Apple Development certificate, SayPill can't prove who it is to SayPill Input. It then needs access to all apps instead, and macOS asks for the permissions again after every rebuild.
 On first start it downloads the speech model you choose from Hugging Face.

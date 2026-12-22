@@ -225,14 +225,26 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(!can(.model, true, false, false) && can(.model, true, false, true) && can(.model, true, true, false))
         #expect(can(.microphone, true, false, true) && can(.practice, true, true, false))
     }
+    @Test func switchIsDoneOnlyWithoutOldAccess() throws {
+        try fresh { settings, _, _ in
+            let c = DictationController(settings: settings); var finished = false
+            c.micAllowed = true; c.inputAdded = false; c.keysAllowed = false; c.fullAccess = true
+            let setup = SetupModel(controller: c, switching: true) { finished = true }
+            #expect(setup.step == .permissions && c.allAllowed)
+            c.inputAdded = true; c.keysAllowed = true; setup.next(); #expect(!finished)
+            c.fullAccess = false; setup.next(); #expect(finished)
+        }
+    }
     @Test func walksThroughAndFinishes() throws {
         try fresh { settings, _, _ in
             let controller = DictationController(settings: settings)
-            controller.micAllowed = false; controller.appsAllowed = true
+            controller.micAllowed = false; controller.inputAdded = true; controller.keysAllowed = true; controller.fullAccess = false
             var finished = false
             let setup = SetupModel(controller: controller, from: .permissions) { finished = true }
-            setup.next(); #expect(setup.step == .permissions, "needs both permissions")
-            controller.micAllowed = true
+            setup.next(); #expect(setup.step == .permissions, "needs every permission")
+            controller.micAllowed = true; controller.keysAllowed = false
+            setup.next(); #expect(setup.step == .permissions, "macOS wouldn't report Fn")
+            controller.keysAllowed = true
             setup.next(); #expect(setup.step == .model)
             controller.downloads[settings.modelID] = 0.2
             setup.next(); #expect(setup.step == .microphone)
@@ -286,21 +298,29 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(FnKey.use(press: 2, dictation: false) == .press && FnKey.use(press: nil, dictation: nil) == .press)  // nil: as Apple set it
         #expect(FnKey.use(press: 0, dictation: true) == .dictation && FnKey.use(press: 0, dictation: nil) == .dictation)
     }
-    @MainActor @Test func otherKeysWithoutFullAccess() async {
+    /// Without access to all apps, SayPill listens to the other keys only while something is being dictated.
+    @MainActor @Test func otherKeysOnlyWhileDictating() async {
         let monitor = HotkeyMonitor(trigger: .fn), fn = CGEventFlags.maskSecondaryFn.rawValue
-        var seen: [HotkeyMachine.Action] = []
-        monitor.onAction = { seen.append($0) }
-        func settle() async { for _ in 0..<5 { await Task.yield(); try? await Task.sleep(for: .milliseconds(5)) } }
-        _ = monitor.process(.flagsChanged, code: 63, flags: fn, at: 1)
-        monitor.lookAtOtherKeys([0])  // still down from typing: not a shortcut
-        monitor.lookAtOtherKeys([]); await settle()
-        #expect(seen.isEmpty)
-        monitor.lookAtOtherKeys([49]); await settle()  // Space
-        #expect(seen == [.lock])
-        monitor.lookAtOtherKeys([]); monitor.lookAtOtherKeys([0]); await settle()  // typing during a hands-free dictation is fine
-        #expect(seen == [.lock])
-        monitor.lookAtOtherKeys([53]); await settle()  // Esc
-        #expect(seen == [.lock, .cancel])
+        #expect(!monitor.isRunning && !monitor.listensToOthers)
+        _ = monitor.process(.flagsChanged, code: 63, flags: fn, at: 1); #expect(monitor.listensToOthers)
+        #expect(monitor.process(.keyDown, code: 49, flags: fn, at: 1.1).actions == [.lock])  // Space
+        _ = monitor.process(.keyUp, code: 49, flags: fn, at: 1.2)
+        _ = monitor.process(.flagsChanged, code: 63, flags: 0, at: 1.3); #expect(monitor.listensToOthers)
+        #expect(monitor.process(.keyDown, code: 0, flags: 0, at: 1.4).actions.isEmpty, "typing during a hands-free dictation is fine")
+        #expect(monitor.process(.keyDown, code: 53, flags: 0, at: 1.5).actions == [.cancel]); #expect(!monitor.listensToOthers)  // Esc
+        monitor.click(); #expect(monitor.listensToOthers)
+        monitor.reset(); #expect(!monitor.listensToOthers)
+    }
+    /// Only people who gave an older version access to all apps are asked to switch, and only once.
+    @MainActor @Test func switchesOnlyOldUsers() {
+        func next(_ s: Settings.SetupState, ready: Bool = true, old: Bool = false, kept: Bool = false, switched: Bool = false) -> Settings.SetupState {
+            AppDelegate.stateAtLaunch(s, ready: ready, hasOldAccess: old, kept: kept, hasSwitched: switched)
+        }
+        #expect(next(.new, ready: false) == .new && next(.started, ready: false) == .started && next(.done) == .done, "new people never see it")
+        #expect(next(.done, old: true) == .switching && next(.new, old: true) == .switching)
+        #expect(next(.done, old: true, kept: true) == .done, "not again after closing it")
+        #expect(next(.switching, ready: false) == .switching, "macOS restarts SayPill halfway")
+        #expect(next(.switching, switched: true) == .done)
     }
     @Test func strangersCannotUseTheLink() throws {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("link-\(getpid()).sock").path

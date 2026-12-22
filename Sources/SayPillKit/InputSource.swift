@@ -28,15 +28,25 @@ enum InputSource {
         launch()
     }
 
-    /// macOS may ask first. Returns what went wrong.
-    static func add() -> String? {
+    /// macOS asks first, in Keyboard Settings. Returns what went wrong.
+    static func add() async -> String? {
         do { try install() } catch { return error.localizedDescription }
         let registered = TISRegisterInputSource(installed as CFURL)
         guard let source else { log.error("not found, register: \(registered)"); return "macOS did not accept SayPill as an input source." }
+        // System Settings reads the list of input sources only when it starts. If it is already open, it doesn't know SayPill Input and shows no question.
+        if !isAdded { await closeSystemSettings() }
         let enabled = TISEnableInputSource(source)
         log.info("register \(registered), enable \(enabled), added \(isAdded)")
         launch()
         return nil
+    }
+
+    private static func closeSystemSettings() async {
+        let open = ["com.apple.systempreferences", "com.apple.Keyboard-Settings.extension"].flatMap(NSRunningApplication.runningApplications(withBundleIdentifier:))
+        guard !open.isEmpty else { return }
+        open.first?.terminate()
+        for _ in 0..<30 where open.contains(where: { !$0.isTerminated }) { try? await Task.sleep(for: .milliseconds(100)) }
+        log.info("System Settings closed: \(open.allSatisfy(\.isTerminated))")
     }
 
     static func remove() {

@@ -27,14 +27,19 @@ public final class Settings: ObservableObject {
     @Published public var history: [HistoryEntry] { didSet { saveHistory() } }
 
     /// How far the first-start setup got.
-    public enum SetupState: String { case new, started, done }
+    /// `switching`: comes from a version that had access to all apps, and is moving to the smaller permissions.
+    public enum SetupState: String { case new, started, done, switching }
     @Published public var setup: SetupState { didSet { store.set(setup.rawValue, forKey: "setup") } }
+
+    /// Closed the switch without removing the old access. It stays available in the settings.
+    @Published var keptOldAccess: Bool { didSet { store.set(keptOldAccess, forKey: "keptOldAccess") } }
 
     public init(store: UserDefaults = .standard, folder: URL = AppFolder.url, memory: UInt64 = ProcessInfo.processInfo.physicalMemory) {
         self.store = store
         historyFile = folder.appendingPathComponent("history.json")
         store.register(defaults: ["showBar": true, "sounds": false, "idleMinutes": memory <= 8 << 30 ? 1 : 5, "keepHistory": true, "formatting": true])
         setup = SetupState(rawValue: store.string(forKey: "setup") ?? "") ?? .new
+        keptOldAccess = store.bool(forKey: "keptOldAccess")
         trigger = TriggerKey(rawValue: store.string(forKey: "trigger") ?? "") ?? .fn
         language = SpokenLanguage(rawValue: store.string(forKey: "language") ?? "") ?? .auto
         modelID = SpeechModel.with(id: store.string(forKey: "model") ?? "").id

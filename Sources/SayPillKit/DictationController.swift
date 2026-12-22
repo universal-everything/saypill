@@ -23,9 +23,18 @@ public final class DictationController: ObservableObject {
     /// Ways of dictating that have worked since the app started. Setup ticks them off.
     @Published var practiced: Set<Style> = []
     @Published var micAllowed = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
-    /// Text can get into other apps, one way or the other.
-    @Published var appsAllowed = Permissions.canType
+    @Published var keysAllowed = Permissions.keys
+    @Published var inputAdded = InputSource.isAdded
+    /// Access to all apps: from a version before 0.2, or in a build without a certificate.
     @Published var fullAccess = Permissions.allApps
+    var appsAllowed: Bool { inputAdded || fullAccess }
+    var allAllowed: Bool { micAllowed && appsAllowed && (keysAllowed || fullAccess) }
+    /// Still allowed from an older version, but no longer needed.
+    var hasOldAccess: Bool { InputSource.isAvailable && fullAccess }
+    /// Everything works without the old access, and it is gone.
+    var hasSwitched: Bool { micAllowed && inputAdded && keysAllowed && !fullAccess }
+    /// macOS didn't let SayPill give up its old access, so it has to be done by hand.
+    @Published var removeByHand = false
     @Published var inputProblem: String?
     @Published var fnUse = FnKey.use
     /// Fn also does something in macOS, and SayPill can't prevent that.
@@ -62,7 +71,7 @@ public final class DictationController: ObservableObject {
         settings.$modelID.removeDuplicates().sink { [weak self] id in self?.warmUp(SpeechModel.with(id: id)) }.store(in: &bag)
         refreshPermissions()
         permissionTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { if let self, !self.micAllowed || !self.appsAllowed || self.watching { self.refreshPermissions() } }
+            MainActor.assumeIsolated { if let self, !self.allAllowed || self.watching || self.hotkey?.isRunning == false { self.refreshPermissions() } }
         }
     }
 
@@ -70,13 +79,14 @@ public final class DictationController: ObservableObject {
     var watching = false
 
     func refreshPermissions() {
-        let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, apps = Permissions.canType, full = Permissions.allApps
-        if let hotkey, !hotkey.isRunning || full != fullAccess { log.info("key listener started: \(hotkey.start(full: full)), full: \(full)") }
-        if full != fullAccess { fullAccess = full }
+        let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, added = InputSource.isAdded, keys = Permissions.keys, full = Permissions.allApps
+        if let hotkey, keys || full, !hotkey.isRunning || full != fullAccess { log.info("key listener started: \(hotkey.start(full: full)), full: \(full)") }
+        if full != fullAccess { fullAccess = full; if !full { removeByHand = false } }
         let use = FnKey.use
         if use != fnUse { fnUse = use }
         if mic != micAllowed { micAllowed = mic }
-        if apps != appsAllowed { appsAllowed = apps; log.info("can type: \(apps)") }
+        if keys != keysAllowed { keysAllowed = keys; log.info("may listen: \(keys)") }
+        if added != inputAdded { inputAdded = added; log.info("can type: \(added)") }
     }
 
     private func warmUp(_ model: SpeechModel) {
@@ -253,13 +263,23 @@ public final class DictationController: ObservableObject {
     /// Adds SayPill Input. Builds that can't use it need access to all apps.
     func askToType() {
         guard InputSource.isAvailable else { askForAppsOrOpenSettings(); return }
-        inputProblem = InputSource.add()
         Task {
+            inputProblem = await InputSource.add()
             for _ in 0..<8 where !InputSource.isAdded { try? await Task.sleep(for: .milliseconds(250)) }
             refreshPermissions()
         }
     }
     func stopTyping() { InputSource.remove(); refreshPermissions() }
+    func askForKeys() { Permissions.askForKeys(); refreshPermissions() }
+    func giveUpOldAccess() {
+        Task {
+            await Permissions.giveUpAllApps()
+            for _ in 0..<6 where Permissions.allApps { try? await Task.sleep(for: .milliseconds(250)) }
+            refreshPermissions()
+            log.info("old access gone: \(!self.fullAccess)")
+            if fullAccess { removeByHand = true; openSystemSettings("com.apple.preference.security?Privacy_Accessibility") }
+        }
+    }
     func askForApps() { askedForApps = true; Permissions.askForAllApps() }
 
     /// For the Allow button. After a recent no, macOS ignores the question without a word, so open System Settings instead.

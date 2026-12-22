@@ -117,7 +117,7 @@ public enum DevTools {
         }
         try save(idle, folder.appendingPathComponent("idle.png"))
         InputSource.isAvailable = true
-        controller.micAllowed = true; controller.appsAllowed = false
+        controller.micAllowed = true; controller.keysAllowed = false; controller.inputAdded = false; controller.fullAccess = false
         let updates = Updates(info: ["SUFeedURL": "", "SUPublicEDKey": ""], start: false)
         for page in SettingsView.Page.allCases { try save(SettingsView(controller: controller, updates: updates, page: page), folder.appendingPathComponent("settings-\(page.rawValue).png")) }
         for step in SetupModel.Step.allCases {

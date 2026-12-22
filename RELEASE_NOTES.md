@@ -1,5 +1,5 @@
-- SayPill no longer needs control over your Mac. It types through a small input source, like Apple's own dictation.
+- SayPill no longer needs control over your Mac. It notices Fn with Input Monitoring and types through a small input source, like Apple's own dictation.
 - Setup is shorter: no more warnings to click through.
 - If macOS also uses the Fn key, SayPill tells you which setting to change.
 - The menu bar menu shows the version.
-- Already set up? Everything keeps working. To switch, remove SayPill in System Settings under Privacy & Security > System & App Protection Override, then click “Allow…” in SayPill's settings.
+- Coming from an older version? SayPill shows you once how to allow the two smaller permissions and remove the old one with a click.
