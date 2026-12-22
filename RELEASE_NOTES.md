@@ -1,2 +1,4 @@
-- The menu bar menu now has “History…” and “Check for Updates…”.
-- If your Mac is offline, the update check says so.
+- SayPill no longer needs control over your Mac. It types through a small input source, like Apple's own dictation.
+- Setup is shorter: no more warnings to click through.
+- If macOS also uses the Fn key, SayPill tells you which setting to change.
+- Already set up? Everything keeps working. To switch, remove SayPill in System Settings under Privacy & Security > System & App Protection Override, then click “Allow…” in SayPill's settings.

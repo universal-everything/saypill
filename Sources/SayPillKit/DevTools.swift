@@ -55,6 +55,21 @@ public enum DevTools {
         }
     }
 
+    /// Types through SayPill Input into whatever has the cursor. Only works inside a signed app that contains SayPill Input.
+    @MainActor public static func type(_ text: String, times: [Double], log: URL) async throws {
+        var lines = ["available \(InputSource.isAvailable), added \(InputSource.isAdded), all apps \(Permissions.allApps)"]
+        InputSource.start()
+        let start = Date()
+        for time in times {
+            try await Task.sleep(for: .seconds(max(0, time - 0.6 - Date().timeIntervalSince(start))))
+            InputSource.wake()
+            try await Task.sleep(for: .milliseconds(600))
+            let t = Date(), outcome = await InputSource.insert(text)
+            lines.append("\(outcome.map { String(describing: $0) } ?? "no answer") after \(Int(Date().timeIntervalSince(t) * 1000)) ms")
+        }
+        try lines.joined(separator: "\n").write(to: log, atomically: true, encoding: .utf8)
+    }
+
     /// Lends text to the real clipboard without pasting: nothing on this Mac should ask for it. Gives the clipboard back.
     @MainActor public static func clipboard() async throws {
         let loan = ClipboardLoan("SayPill clipboard test", on: .general)
@@ -101,6 +116,7 @@ public enum DevTools {
             ForEach([Color.white, Color(white: 0.5), Color(white: 0.12), .black, .blue], id: \.self) { BarView(controller: DictationController(settings: settings)).padding(14).background($0) }
         }
         try save(idle, folder.appendingPathComponent("idle.png"))
+        InputSource.isAvailable = true
         controller.micAllowed = true; controller.appsAllowed = false
         let updates = Updates(info: ["SUFeedURL": "", "SUPublicEDKey": ""], start: false)
         for page in SettingsView.Page.allCases { try save(SettingsView(controller: controller, updates: updates, page: page), folder.appendingPathComponent("settings-\(page.rawValue).png")) }

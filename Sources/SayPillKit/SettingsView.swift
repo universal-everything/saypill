@@ -46,9 +46,8 @@ public struct SettingsView: View {
             }
             Section("Permissions") {
                 PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
-                PermissionRow(name: Permissions.name, why: InputSource.isUsed ? Permissions.why : "To notice the dictation key, see where your cursor is, and paste your text there.",
-                              ok: controller.appsAllowed, ask: controller.askForAppsOrOpenSettings)
-                AccessSteps(controller: controller)
+                TypingPermission(controller: controller)
+                if controller.fnClashes { FnHint(controller: controller) }
             }
             Section("Dictation") {
                 Picker("Dictation key", selection: $settings.trigger) { ForEach(TriggerKey.allCases) { Text($0.label).tag($0) } }
@@ -76,6 +75,16 @@ public struct SettingsView: View {
                     Button(updates.menuTitle ?? "", action: updates.check)
                 }
                 Button("Show Setup Again…", action: showSetup)
+            }
+            if InputSource.isAvailable {
+                Section {
+                    DisclosureGroup("More access (optional)") {
+                        PermissionRow(name: "Access to all apps", why: "Keeps Fn and Esc from other apps, and recognises email in your browser.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings)
+                        if !controller.fullAccess { Text(SetupView.accessHelp).font(.callout).foregroundStyle(.secondary) }
+                        AccessSteps(controller: controller)
+                        if InputSource.isAdded { LabeledContent("SayPill Input, the input source that types for SayPill") { Button("Remove", action: controller.stopTyping) } }
+                    }
+                }
             }
         }.formStyle(.grouped)
     }

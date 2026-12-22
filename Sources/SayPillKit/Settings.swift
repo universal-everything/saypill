@@ -33,9 +33,9 @@ public final class Settings: ObservableObject {
     public init(store: UserDefaults = .standard, folder: URL = AppFolder.url, memory: UInt64 = ProcessInfo.processInfo.physicalMemory) {
         self.store = store
         historyFile = folder.appendingPathComponent("history.json")
-        store.register(defaults: ["showBar": !InputSource.isUsed, "sounds": false, "idleMinutes": memory <= 8 << 30 ? 1 : 5, "keepHistory": true, "formatting": true])
+        store.register(defaults: ["showBar": true, "sounds": false, "idleMinutes": memory <= 8 << 30 ? 1 : 5, "keepHistory": true, "formatting": true])
         setup = SetupState(rawValue: store.string(forKey: "setup") ?? "") ?? .new
-        trigger = TriggerKey(rawValue: store.string(forKey: "trigger") ?? "") ?? (InputSource.isUsed ? .rightOption : .fn)
+        trigger = TriggerKey(rawValue: store.string(forKey: "trigger") ?? "") ?? .fn
         language = SpokenLanguage(rawValue: store.string(forKey: "language") ?? "") ?? .auto
         modelID = SpeechModel.with(id: store.string(forKey: "model") ?? "").id
         showBar = store.bool(forKey: "showBar")

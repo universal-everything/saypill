@@ -3,7 +3,7 @@ import SwiftUI
 
 @MainActor
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
-    private let controller = DictationController(settings: InputSource.isUsed ? Settings(folder: AppFolder.test) : Settings())
+    private let controller = DictationController(settings: Settings())
     private lazy var updates = Updates(isBusy: { [controller] in controller.phase != .idle })
     private var bar: BarPanel?
     private var status: NSStatusItem?
@@ -20,7 +20,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         NSApp.mainMenu = Self.editMenu()
         bar = BarPanel(controller: controller, openSettings: { [weak self] in self?.openSettings() })
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: InputSource.isUsed ? "testtube.2" : "waveform", accessibilityDescription: "SayPill")
+        item.button?.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "SayPill")
         let menu = NSMenu(); menu.delegate = self; item.menu = menu
         status = item
         InputSource.start()
@@ -60,7 +60,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
     @objc private func openSettings() {
         if window == nil {
             let new = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(controller: controller, updates: updates, place: place, showSetup: { [weak self] in self?.openSetup(from: .permissions) })))
-            new.title = InputSource.isUsed ? "SayPill Test" : "SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
+            new.title = "SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
             new.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]  // open where the user is, also over full-screen apps
             new.center()
             window = new
@@ -77,7 +77,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
                 self?.setupWindow?.close()
             }
             let new = NSWindow(contentViewController: NSHostingController(rootView: SetupView(setup: model)))
-            new.title = InputSource.isUsed ? "Set Up SayPill Test" : "Set Up SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
+            new.title = "Set Up SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
             new.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
             new.delegate = self
             new.center()

@@ -72,8 +72,7 @@ kbd{font-family:inherit;font-size:14px;font-weight:600;line-height:26px;width:26
 .tint{background:var(--tint)}.tint h2{max-width:19ch;margin-bottom:28px}
 .intro{font-size:19px;max-width:64ch;color:var(--soft)}
 .clicks{list-style:none;counter-reset:c;margin:48px 0 36px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 36px}
-.clicks li{counter-increment:c;display:grid;grid-template-rows:auto 1fr;gap:20px}
-.clicks img{align-self:start;border-radius:14px;box-shadow:0 20px 40px -18px rgba(30,38,120,.4)}
+.clicks li{counter-increment:c}
 .clicks p{margin:0;padding-left:44px;position:relative}.clicks p::before{content:counter(c);position:absolute;left:0;top:-7px;font-size:38px;line-height:1;font-weight:800;color:var(--up-deep)}
 
 .faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(32px,6vw,96px)}

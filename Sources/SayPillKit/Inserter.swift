@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import InputLink
 
 /// Puts text at the cursor of whatever app is in front, by pasting, then gives the clipboard back.
 @MainActor
@@ -15,7 +16,10 @@ enum Inserter {
             type(text, into: field)
             return .inserted
         }
-        if InputSource.isUsed { return InputSource.insert(text) }
+        if InputSource.isAdded {
+            let outcome = await InputSource.insert(text)
+            if outcome == .inserted || !Permissions.allApps { return outcome ?? .nowhereToPaste }
+        }
         guard Permissions.allApps else { return .notAllowed }
         let target = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(target, 0.25)
@@ -36,7 +40,7 @@ enum Inserter {
     static func place() -> Place {
         guard let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier else { return .plain }
         guard app.processIdentifier != getpid() else { return .text }
-        if InputSource.isUsed { return .classify(bundleID: id, role: nil, windowTitle: nil) }
+        guard Permissions.allApps else { return .classify(bundleID: id, role: nil, windowTitle: nil) }
         let target = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(target, 0.25)
         let role = element(target, kAXFocusedUIElementAttribute).flatMap { attribute($0, kAXRoleAttribute) as? String }
@@ -46,7 +50,7 @@ enum Inserter {
     static func type(_ text: String, into field: NSTextView) {
         let start = field.selectedRange().location
         let last = start > 0 ? (field.string as NSString).substring(with: (field.string as NSString).rangeOfComposedCharacterSequence(at: start - 1)).last : nil
-        field.insertText(TextRules.needsSpace(after: last, before: text.first) ? " " + text : text, replacementRange: field.selectedRange())
+        field.insertText(Spacing.needsSpace(after: last, before: text.first) ? " " + text : text, replacementRange: field.selectedRange())
     }
 
     private static func kind(_ element: AXUIElement) -> Focus {
@@ -88,7 +92,7 @@ enum Inserter {
         guard let parameter = AXValueCreate(.cfRange, &previous),
               AXUIElementCopyParameterizedAttributeValue(element, kAXStringForRangeParameterizedAttribute as CFString, parameter, &result) == .success,
               let last = (result as? String)?.last else { return false }
-        return TextRules.needsSpace(after: last, before: text.first)
+        return Spacing.needsSpace(after: last, before: text.first)
     }
 }
 

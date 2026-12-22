@@ -16,8 +16,8 @@ struct PrivacyView: View {
                 fact("network", "Online only for downloads", "SayPill connects to huggingface.co when you download a speech model, and asks saypill.universaleverything.io once a day whether there’s an update, which it gets from GitHub. Your voice and text are never part of that. You can turn off the daily check under General.")
             }
             Section("What SayPill looks at") {
-                fact("keyboard", "Keys", "To notice the dictation key, Space and Esc. What you type is never stored.")
-                fact("text.cursor", "The place you dictate into", "Which app it is, what kind of field, the character before the cursor, and in browsers the window title, to recognise email. None of it is stored.")
+                fact("keyboard", "Keys", "To notice the dictation key, and while you dictate, whether you press another key, such as Esc. What you type is never stored.")
+                fact("text.cursor", "The place you dictate into", "Which app it is and the character before the cursor. If you gave SayPill access to all apps, also what kind of field it is and the window title in browsers, to recognise email. None of it is stored.")
                 fact("text.alignleft", "Formatting", "For long dictations on macOS 26 or later, Apple’s language model on this Mac may help find the paragraphs.")
             }
             Section("What SayPill stores") {

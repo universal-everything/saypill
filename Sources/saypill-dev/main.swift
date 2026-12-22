@@ -15,6 +15,8 @@ if args[1] == "render" {
     try DevTools.waveforms(folder)
 } else if args[1] == "layout" {
     try await DevTools.layout(folder)
+} else if args[1] == "type" {  // type <log file> <seconds,seconds> <text>: goes to whatever has the cursor. An empty text only tests the connection.
+    try await DevTools.type(args.count > 4 ? args[4] : "", times: args[3].split(separator: ",").compactMap { Double($0) }, log: folder)
 } else if args[1] == "clipboard" {
     try await DevTools.clipboard()
 } else {

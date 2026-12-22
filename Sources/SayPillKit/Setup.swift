@@ -112,7 +112,9 @@ public struct SetupView: View {
                 Spacer()
                 Button(nextLabel, action: setup.next).buttonStyle(.borderedProminent).disabled(!setup.canContinue)
             }.padding(.horizontal, 24).padding(.vertical, 14)
-        }.frame(width: 580, height: 700)
+        }.frame(width: 580, height: InputSource.isAvailable ? 560 : 700)
+        .onAppear { controller.watching = true; controller.refreshPermissions() }
+        .onDisappear { controller.watching = false }
     }
 
     private var title: String {
@@ -143,9 +145,9 @@ public struct SetupView: View {
         Form {
             Section {
                 PermissionRow(name: "Microphone", why: "To hear you. Sound is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
-                PermissionRow(name: Permissions.name, why: Permissions.why, ok: controller.appsAllowed, ask: controller.askForAppsOrOpenSettings)
-                AccessSteps(controller: controller)
-            } footer: { note(Self.accessHelp) }
+                TypingPermission(controller: controller)
+            } footer: { note(Self.typingHelp) }
+            if controller.fnClashes { Section { FnHint(controller: controller) } }
             Section { Button("How SayPill Protects Your Privacy…") { showPrivacy = true } }
         }.formStyle(.grouped)
         .sheet(isPresented: $showPrivacy) {
@@ -155,8 +157,10 @@ public struct SetupView: View {
             }.frame(width: 500, height: 520)
         }
     }
+    static var typingHelp: String {
+        InputSource.isAvailable ? "SayPill comes with a small input source that puts your text where the cursor is. It can’t control your apps, and it doesn’t see what you type." : accessHelp
+    }
     static var accessHelp: String {
-        if InputSource.isUsed { return "SayPill becomes an input source, like an extra keyboard. It can’t control your apps, and it doesn’t look at what you type." }
         let use = "SayPill uses this access only to notice the dictation key, see where your cursor is, and paste your text there."
         if #available(macOS 27.3, *) { return "The warning looks alarming because macOS lists everything an app with this access could do. " + use }
         return use
@@ -213,12 +217,7 @@ public struct SetupView: View {
             TextEditor(text: $practiceText).font(.title3).scrollContentBackground(.hidden).padding(8).focused($typing)
                 .background(RoundedRectangle(cornerRadius: 8).fill(.background)).overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.secondary.opacity(0.3)))
                 .frame(height: 120).accessibilityLabel("Practice text")
-            if settings.trigger == .fn {
-                HStack(alignment: .firstTextBaseline) {
-                    note("Does something else open when you press Fn? Set “Press 🌐 key to” to “Do Nothing” and turn off the Dictation shortcut.")
-                    Button("Keyboard Settings…") { openSystemSettings("com.apple.Keyboard-Settings.extension") }
-                }
-            }
+            if controller.fnClashes { FnHint(controller: controller) }
             Toggle("Open SayPill when I log in", isOn: Binding(get: { settings.openAtLogin }, set: { settings.openAtLogin = $0 }))
         }.padding(.horizontal, 32).padding(.top, 14).onAppear { typing = true }
     }
@@ -237,7 +236,6 @@ struct AccessSteps: View {
     @ObservedObject var controller: DictationController
     struct Step { let text: LocalizedStringKey; var picture: AccessPicture.Window? }
     static var steps: [Step] {
-        if InputSource.isUsed { return [Step(text: "Click **Allow…** above and confirm if macOS asks."), Step(text: "If Keyboard settings open: **Edit…** next to Input Sources, then **+**, and choose **SayPill Test**.")] }
         if #available(macOS 27.3, *) {
             return [Step(text: "Click **Allow…** above. If the System Settings list opens, click **+** below the list and choose **SayPill**.", picture: .addApp),
                     Step(text: "Click **Override System Protections** on the left, not the coloured button.", picture: .choose),
@@ -245,7 +243,7 @@ struct AccessSteps: View {
         }
         return [Step(text: "Click **Allow…** above."), Step(text: "In System Settings, switch on SayPill under **Accessibility**.")]
     }
-    var body: some View { if !controller.appsAllowed { AccessStepList() } }
+    var body: some View { if !controller.fullAccess { AccessStepList() } }
 }
 
 struct AccessStepList: View {
@@ -260,6 +258,35 @@ struct AccessStepList: View {
                 }.accessibilityElement(children: .combine)
             }
         }.padding(.vertical, 5)
+    }
+}
+
+/// The permission to type: SayPill Input where possible, access to all apps in builds without a certificate.
+struct TypingPermission: View {
+    @ObservedObject var controller: DictationController
+    var body: some View {
+        if InputSource.isAvailable {
+            PermissionRow(name: "Type into your apps", why: "To put your text where the cursor is, like Apple’s own dictation.", ok: controller.appsAllowed, ask: controller.askToType)
+            if let problem = controller.inputProblem, !controller.appsAllowed { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+        } else {
+            PermissionRow(name: "Access to all apps", why: "To notice the dictation key and paste into any app.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings)
+            AccessSteps(controller: controller)
+        }
+    }
+}
+
+/// Shown only while Fn also does something in macOS.
+struct FnHint: View {
+    @ObservedObject var controller: DictationController
+    private var text: LocalizedStringKey {
+        controller.fnUse == .press ? "macOS also reacts to Fn. In Keyboard Settings, set **Press 🌐 key to** to **Do Nothing**."
+            : "Tapping Fn twice can also start Apple’s Dictation. In Keyboard Settings, set its **Shortcut** to **Off**."
+    }
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "globe").foregroundStyle(.orange) }.frame(maxWidth: .infinity, alignment: .leading)
+            Button("Keyboard Settings…") { openSystemSettings("com.apple.Keyboard-Settings.extension") }
+        }
     }
 }
 

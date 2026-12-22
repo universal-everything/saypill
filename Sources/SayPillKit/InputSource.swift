@@ -1,88 +1,103 @@
 import AppKit
 import Carbon.HIToolbox
-import InputMethodKit
+import InputLink
 import os
 
-/// Puts text at the cursor as an input source, the way Apple's own dictation does, instead of controlling other apps.
-/// It is of the "palette" kind, like the emoji viewer: it works next to the keyboard and never replaces it.
-/// Only used by builds whose Info.plist describes an input source. macOS finds those in ~/Library/Input Methods.
+/// SayPill Input, the small input source that types for SayPill. It comes inside SayPill, and macOS finds input sources only in ~/Library/Input Methods.
+/// With it, SayPill doesn't need control over other apps.
 @MainActor
 enum InputSource {
-    nonisolated static let isUsed = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") != nil
-    nonisolated static let log = Logger(subsystem: "io.universaleverything.saypill", category: "input source")
-    private static var server: IMKServer?
-    /// The text field that has the cursor. Its app connects to us by itself.
-    fileprivate static weak var current: SayPillInputController?
+    nonisolated private static let log = Logger(subsystem: "io.universaleverything.saypill", category: "input source")
+    /// SayPill Input.app, the only app in there.
+    private static let inside: URL = {
+        let folder = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers", isDirectory: true)
+        let apps = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))?.filter { $0.pathExtension == "app" }
+        return apps?.first ?? folder.appendingPathComponent("SayPill Input.app")
+    }()
+    private static let id = Bundle(url: inside)?.bundleIdentifier ?? ""
+    private static let installed = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Input Methods/\(inside.lastPathComponent)")
 
+    /// Builds without a certificate can't prove who they are to SayPill Input, so they need access to all apps instead.
+    static var isAvailable = !id.isEmpty && InputLink.team != nil
+    static var isAdded: Bool { isAvailable && source.map { flag($0, kTISPropertyInputSourceIsEnabled) } == true }
+
+    /// After an update of SayPill, the copy is updated too.
     static func start() {
-        guard isUsed, server == nil, let name = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String else { return }
-        server = IMKServer(name: name, bundleIdentifier: Bundle.main.bundleIdentifier)
-        log.info("server: \(server != nil), added: \(isAdded)")
-        // Right after it was added, macOS can ignore the first try, and other tools can switch it off.
-        keepOn = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in MainActor.assumeIsolated { if isAdded { select() } } }
-        keepOn?.fire()
-        // Test only:  --insert-at 5,9  puts a fixed sentence at the cursor after that many seconds.
-        let words = CommandLine.arguments
-        if let i = words.firstIndex(of: "--insert-at"), words.indices.contains(i + 1) {
-            for second in words[i + 1].split(separator: ",").compactMap({ Double($0) }) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + second) { MainActor.assumeIsolated { log.info("self-test: \(String(describing: insert("Grüße, it works.")), privacy: .public)") } }
-            }
-        }
+        guard isAdded else { return }
+        do { try install() } catch { log.error("not updated: \(error.localizedDescription, privacy: .public)") }
+        launch()
     }
-    private static var keepOn: Timer?
+
+    /// macOS may ask first. Returns what went wrong.
+    static func add() -> String? {
+        do { try install() } catch { return error.localizedDescription }
+        let registered = TISRegisterInputSource(installed as CFURL)
+        guard let source else { log.error("not found, register: \(registered)"); return "macOS did not accept SayPill as an input source." }
+        let enabled = TISEnableInputSource(source)
+        log.info("register \(registered), enable \(enabled), added \(isAdded)")
+        launch()
+        return nil
+    }
+
+    static func remove() {
+        if let source { log.info("disable \(TISDisableInputSource(source))") }
+        quit()
+        try? FileManager.default.removeItem(at: installed)
+    }
+
+    /// Dictation starts: makes sure SayPill Input is ready when the text is.
+    static func wake() {
+        guard isAdded else { return }
+        if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty { launch() } else { Task { _ = await send("") } }
+    }
+
+    /// Nil if SayPill Input doesn't answer.
+    static func insert(_ text: String) async -> Inserter.Outcome? {
+        guard let reply = await send(text) else { return nil }
+        // Only positions, never what was said.
+        log.info("into \(reply.app ?? "?", privacy: .public), cursor \(reply.before ?? -1) -> \(reply.after ?? -1)")
+        return reply.result == .inserted ? .inserted : .nowhereToPaste
+    }
+
+    private static func send(_ text: String) async -> InputLink.Reply? {
+        let path = InputLink.path(for: id), id = id
+        return await Task.detached(priority: .userInitiated) {
+            do { return try InputLink.send(.init(text: text), to: path, server: id) }
+            catch { Self.log.error("no answer: \(String(describing: error), privacy: .public)"); return nil }
+        }.value
+    }
+
+    // MARK: The copy in ~/Library/Input Methods
+
+    private static func install() throws {
+        let files = FileManager.default, program = "Contents/MacOS/SayPillInput", list = "Contents/Info.plist"
+        if [program, list, "Contents/_CodeSignature/CodeResources"].allSatisfy({ files.contentsEqual(atPath: inside.appendingPathComponent($0).path, andPath: installed.appendingPathComponent($0).path) }) { return }
+        quit()
+        let folder = installed.deletingLastPathComponent()
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? files.removeItem(at: installed)
+        try files.copyItem(at: inside, to: installed)
+        // SayPill itself was already checked and opened, so macOS shouldn't ask again for its own part.
+        for case let file as URL in files.enumerator(at: installed, includingPropertiesForKeys: nil) ?? .init() { removexattr(file.path, "com.apple.quarantine", XATTR_NOFOLLOW) }
+        removexattr(installed.path, "com.apple.quarantine", XATTR_NOFOLLOW)
+        log.info("installed")
+    }
+    private static func launch() {
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty else { return }
+        let how = NSWorkspace.OpenConfiguration()
+        how.activates = false; how.addsToRecentItems = false
+        NSWorkspace.shared.openApplication(at: installed, configuration: how) { _, error in if let error { Self.log.error("not started: \(error.localizedDescription, privacy: .public)") } }
+    }
+    private static func quit() {
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        running.forEach { $0.forceTerminate() }  // it keeps nothing
+        for _ in 0..<20 where running.contains(where: { !$0.isTerminated }) { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
+    }
 
     private static var source: TISInputSource? {
-        let filter = [kTISPropertyBundleID as String: Bundle.main.bundleIdentifier ?? ""] as CFDictionary
-        return (TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource])?.first
+        (TISCreateInputSourceList([kTISPropertyBundleID as String: id] as CFDictionary, true)?.takeRetainedValue() as? [TISInputSource])?.first
     }
-    private static func flag(_ key: CFString) -> Bool {
-        guard let source, let value = TISGetInputSourceProperty(source, key) else { return false }
-        return CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque(value).takeUnretainedValue())
+    private static func flag(_ source: TISInputSource, _ key: CFString) -> Bool {
+        TISGetInputSourceProperty(source, key).map { CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque($0).takeUnretainedValue()) } ?? false
     }
-    static var isAdded: Bool { flag(kTISPropertyInputSourceIsEnabled) }
-
-    /// Adds SayPill to the input sources. macOS may ask first.
-    static func add() {
-        let registered = TISRegisterInputSource(Bundle.main.bundleURL as CFURL)
-        guard let source else { log.error("not found after registering: \(registered)"); return }
-        let enabled = TISEnableInputSource(source)
-        log.info("register \(registered), enable \(enabled), added: \(isAdded)")
-        select()
-    }
-    private static func select() {
-        guard let source, !flag(kTISPropertyInputSourceIsSelected) else { return }
-        let result = TISSelectInputSource(source)
-        log.info("select \(result), selected: \(flag(kTISPropertyInputSourceIsSelected))")
-    }
-
-    static func insert(_ text: String) -> Inserter.Outcome {
-        guard isAdded else { return .notAllowed }
-        select()
-        guard let field = current?.client() else { log.info("no field"); return .nowhereToPaste }
-        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier, owner = field.bundleIdentifier()
-        let before = field.selectedRange()
-        var last: Character?
-        if before.location != NSNotFound, before.location > 0 {
-            last = field.attributedSubstring(from: NSRange(location: before.location - 1, length: 1))?.string.last
-        }
-        field.insertText(TextRules.needsSpace(after: last, before: text.first) ? " " + text : text, replacementRange: NSRange(location: NSNotFound, length: 0))
-        // Only positions, never what was said.
-        log.info("into \(owner ?? "?", privacy: .public), front \(front ?? "?", privacy: .public), cursor \(before.location) -> \(field.selectedRange().location)")
-        return .inserted
-    }
-}
-
-/// macOS makes one for every text field that gets the cursor. It never looks at keys.
-@objc(SayPillInputController)
-final class SayPillInputController: IMKInputController {
-    override func activateServer(_ sender: Any!) {
-        super.activateServer(sender)
-        MainActor.assumeIsolated { InputSource.current = self }
-        InputSource.log.info("field in \(self.client()?.bundleIdentifier() ?? "?", privacy: .public)")
-    }
-    override func deactivateServer(_ sender: Any!) {
-        MainActor.assumeIsolated { if InputSource.current === self { InputSource.current = nil } }
-        super.deactivateServer(sender)
-    }
-    override func recognizedEvents(_ sender: Any!) -> Int { 0 }
 }

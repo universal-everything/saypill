@@ -40,14 +40,9 @@ public enum Screenshots {
             }
         }, folder.appendingPathComponent("pill.png"))
 
-        let steps = AccessStepList().padding(22).frame(width: 540).background(Color(nsColor: .textBackgroundColor)).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        try save(backdrop { steps.shadow(color: .black.opacity(0.2), radius: 20, y: 8).scaleEffect(1.25).frame(height: 660) }, folder.appendingPathComponent("setup-access.png"))
-        for (i, kind) in AccessPicture.Window.allCases.enumerated() {  // for the website, larger
-            let picture = AccessPicture(window: kind), size = NSHostingView(rootView: picture).fittingSize
-            try save(picture.scaleEffect(1.5).frame(width: size.width * 1.5, height: size.height * 1.5), folder.appendingPathComponent("access-\(i + 1).png"))
-        }
+        InputSource.isAvailable = true  // as in a signed app
         let fresh = DictationController(settings: settings)
-        try save(backdrop { picture(window("Welcome to SayPill", size: CGSize(width: 580, height: 700), before: { fresh.micAllowed = true; fresh.appsAllowed = false }) { SetupView(setup: SetupModel(controller: fresh, from: .permissions)) }) }, folder.appendingPathComponent("setup.png"))
+        try save(backdrop { picture(window("Welcome to SayPill", size: CGSize(width: 580, height: 560), before: { fresh.micAllowed = true; fresh.appsAllowed = false }) { SetupView(setup: SetupModel(controller: fresh, from: .permissions)) }) }, folder.appendingPathComponent("setup.png"))
 
         for page in [SettingsView.Page.general, .models, .privacy] {
             let c = DictationController(settings: settings)

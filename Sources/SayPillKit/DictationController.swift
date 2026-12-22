@@ -23,7 +23,13 @@ public final class DictationController: ObservableObject {
     /// Ways of dictating that have worked since the app started. Setup ticks them off.
     @Published var practiced: Set<Style> = []
     @Published var micAllowed = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
-    @Published var appsAllowed = Permissions.allApps
+    /// Text can get into other apps, one way or the other.
+    @Published var appsAllowed = Permissions.canType
+    @Published var fullAccess = Permissions.allApps
+    @Published var inputProblem: String?
+    @Published var fnUse = FnKey.use
+    /// Fn also does something in macOS, and SayPill can't prevent that.
+    var fnClashes: Bool { settings.trigger == .fn && !fullAccess && fnUse != .nothing }
     private var askedForApps = false
     public let meter = LevelMeter()
     public let settings: Settings
@@ -64,10 +70,13 @@ public final class DictationController: ObservableObject {
     var watching = false
 
     func refreshPermissions() {
-        let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, apps = Permissions.allApps
-        if let hotkey, !hotkey.isRunning, apps || InputSource.isUsed { log.info("key listener started: \(hotkey.start())") }
+        let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, apps = Permissions.canType, full = Permissions.allApps
+        if let hotkey, !hotkey.isRunning || full != fullAccess { log.info("key listener started: \(hotkey.start(full: full)), full: \(full)") }
+        if full != fullAccess { fullAccess = full }
+        let use = FnKey.use
+        if use != fnUse { fnUse = use }
         if mic != micAllowed { micAllowed = mic }
-        if apps != appsAllowed { appsAllowed = apps; log.info("access to all apps: \(apps)") }
+        if apps != appsAllowed { appsAllowed = apps; log.info("can type: \(apps)") }
     }
 
     private func warmUp(_ model: SpeechModel) {
@@ -103,6 +112,7 @@ public final class DictationController: ObservableObject {
         }
         let model = settings.model
         guard model.isInstalled else { hotkey?.reset(); show("Download \(model.name) in Settings"); return }
+        InputSource.wake()
         let new = Session(model: model, language: settings.language)
         session = new
         meter.clear()
@@ -180,7 +190,7 @@ public final class DictationController: ObservableObject {
         case .notAllowed:
             copyToClipboard(text, onlyThisMac: true)
             show(.pasteYourself("SayPill needs access. For now, press"), seconds: Self.pasteNoteSeconds)
-            if !askedForApps { askForApps() }  // once per launch, not after every dictation
+            if !InputSource.isAvailable, !askedForApps { askForApps() }  // once per launch, not after every dictation
         case .nowhereToPaste:
             copyToClipboard(text, onlyThisMac: true)
             show(.pasteYourself("No text field. Select one and press"), seconds: Self.pasteNoteSeconds)
@@ -240,6 +250,16 @@ public final class DictationController: ObservableObject {
             Task { _ = await AVCaptureDevice.requestAccess(for: .audio); refreshPermissions() }
         } else { openSystemSettings("com.apple.preference.security?Privacy_Microphone") }
     }
+    /// Adds SayPill Input. Builds that can't use it need access to all apps.
+    func askToType() {
+        guard InputSource.isAvailable else { askForAppsOrOpenSettings(); return }
+        inputProblem = InputSource.add()
+        Task {
+            for _ in 0..<8 where !InputSource.isAdded { try? await Task.sleep(for: .milliseconds(250)) }
+            refreshPermissions()
+        }
+    }
+    func stopTyping() { InputSource.remove(); refreshPermissions() }
     func askForApps() { askedForApps = true; Permissions.askForAllApps() }
 
     /// For the Allow button. After a recent no, macOS ignores the question without a word, so open System Settings instead.
@@ -251,7 +271,7 @@ public final class DictationController: ObservableObject {
                 if Permissions.allApps || Permissions.questionIsOpen { return }
             }
             log.info("macOS did not ask, opening System Settings")
-            openSystemSettings(Permissions.settingsPane)
+            openSystemSettings("com.apple.preference.security?Privacy_Accessibility")
         }
     }
 }

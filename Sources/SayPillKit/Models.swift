@@ -51,12 +51,6 @@ public enum AppFolder {
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }()
-    /// The input source test keeps its own history. Models are shared.
-    static let test: URL = {
-        let folder = url.deletingLastPathComponent().appendingPathComponent("SayPill Test", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }()
 }
 
 struct NanoEngine: SpeechEngine {

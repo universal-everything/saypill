@@ -2,6 +2,7 @@ import AppKit
 import AVFoundation
 import Sparkle
 import Testing
+import InputLink
 @testable import SayPillKit
 
 private typealias A = HotkeyMachine.Action
@@ -123,7 +124,7 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
     }
     @Test func chineseAndJapaneseGetNoSpaces() {
         #expect(TextRules.join("今日は。", "明日") == "今日は。明日"); #expect(TextRules.join("안녕", "하세요") == "안녕 하세요")
-        #expect(!TextRules.needsSpace(after: "(", before: "a") && TextRules.needsSpace(after: ".", before: "A") && !TextRules.needsSpace(after: nil, before: "a"))
+        #expect(!Spacing.needsSpace(after: "(", before: "a") && Spacing.needsSpace(after: ".", before: "A") && !Spacing.needsSpace(after: nil, before: "a"))
     }
     @Test func joining() { #expect(TextRules.join("a. ", " b") == "a. b"); #expect(TextRules.join("", "b") == "b") }
 }
@@ -280,7 +281,36 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         place.page = .history
         #expect(settings.place.page == .history)
     }
-    @Test func normalBuildsAreNoInputSource() { #expect(!InputSource.isUsed); #expect(Permissions.name == "Access to all apps") }
+    @Test func fnUse() {
+        #expect(FnKey.use(press: 0, dictation: false) == .nothing)
+        #expect(FnKey.use(press: 2, dictation: false) == .press && FnKey.use(press: nil, dictation: nil) == .press)  // nil: as Apple set it
+        #expect(FnKey.use(press: 0, dictation: true) == .dictation && FnKey.use(press: 0, dictation: nil) == .dictation)
+    }
+    @MainActor @Test func otherKeysWithoutFullAccess() async {
+        let monitor = HotkeyMonitor(trigger: .fn), fn = CGEventFlags.maskSecondaryFn.rawValue
+        var seen: [HotkeyMachine.Action] = []
+        monitor.onAction = { seen.append($0) }
+        func settle() async { for _ in 0..<5 { await Task.yield(); try? await Task.sleep(for: .milliseconds(5)) } }
+        _ = monitor.process(.flagsChanged, code: 63, flags: fn, at: 1)
+        monitor.lookAtOtherKeys([0])  // still down from typing: not a shortcut
+        monitor.lookAtOtherKeys([]); await settle()
+        #expect(seen.isEmpty)
+        monitor.lookAtOtherKeys([49]); await settle()  // Space
+        #expect(seen == [.lock])
+        monitor.lookAtOtherKeys([]); monitor.lookAtOtherKeys([0]); await settle()  // typing during a hands-free dictation is fine
+        #expect(seen == [.lock])
+        monitor.lookAtOtherKeys([53]); await settle()  // Esc
+        #expect(seen == [.lock, .cancel])
+    }
+    @Test func strangersCannotUseTheLink() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("link-\(getpid()).sock").path
+        nonisolated(unsafe) var asked = false
+        try InputLink.listen(at: path, client: "io.universaleverything.saypill") { _ in asked = true; return .init(.inserted) }
+        #expect(throws: (any Error).self) { try InputLink.send(.init(text: "x"), to: path, server: "io.universaleverything.inputmethod.saypill") }
+        #expect(!asked)
+        #expect(throws: (any Error).self) { try InputLink.send(.init(text: "x"), to: path + "-missing", server: "a") }
+        unlink(path)
+    }
     @Test func menuOffersTheCheck() {
         #expect(Updates(info: nil).menuTitle == nil)
         #expect(Updates(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"], start: false).menuTitle == "Check for Updates…")
