@@ -266,16 +266,6 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(!can(.model, true, false, false) && can(.model, true, false, true) && can(.model, true, true, false))
         #expect(can(.microphone, true, false, true) && can(.practice, true, true, false))
     }
-    @Test func switchIsDoneOnlyWithoutOldAccess() throws {
-        try fresh { settings, _, _ in
-            let c = DictationController(settings: settings); var finished = false
-            c.micAllowed = true; c.inputAdded = false; c.keysAllowed = false; c.fullAccess = true
-            let setup = SetupModel(controller: c, switching: true) { finished = true }
-            #expect(setup.step == .permissions && c.allAllowed)
-            c.inputAdded = true; c.keysAllowed = true; setup.next(); #expect(!finished)
-            c.fullAccess = false; setup.next(); #expect(finished)
-        }
-    }
     @Test func walksThroughAndFinishes() throws {
         try fresh { settings, _, _ in
             let controller = DictationController(settings: settings)
@@ -361,16 +351,29 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["other"])
         InputSource.forgetSavedList(in: folder.appendingPathComponent("missing")); InputSource.forgetSavedList(in: nil)
     }
-    /// Only people who gave an older version access to all apps are asked to switch, and only once.
-    @MainActor @Test func switchesOnlyOldUsers() {
-        func next(_ s: Settings.SetupState, ready: Bool = true, old: Bool = false, kept: Bool = false, switched: Bool = false) -> Settings.SetupState {
-            AppDelegate.stateAtLaunch(s, ready: ready, hasOldAccess: old, kept: kept, hasSwitched: switched)
-        }
-        #expect(next(.new, ready: false) == .new && next(.started, ready: false) == .started && next(.done) == .done, "new people never see it")
-        #expect(next(.done, old: true) == .switching && next(.new, old: true) == .switching)
-        #expect(next(.done, old: true, kept: true) == .done, "not again after closing it")
-        #expect(next(.switching, ready: false) == .switching, "macOS restarts SayPill halfway")
-        #expect(next(.switching, switched: true) == .done)
+    /// Waits until the old one is gone, and passes the path on as it is.
+    @Test func startsAgainOnlyAfterQuitting() throws {
+        let old = Process(); old.executableURL = URL(fileURLWithPath: "/bin/sleep"); old.arguments = ["0.6"]; try old.run()
+        var arguments = startAgainArguments(process: old.processIdentifier, app: URL(fileURLWithPath: "/My \"Apps\"/Say Pill.app"))
+        arguments[1] = arguments[1].replacingOccurrences(of: "/usr/bin/open", with: "/bin/echo")
+        let helper = Process(), pipe = Pipe(), began = Date(); helper.executableURL = URL(fileURLWithPath: "/bin/sh"); helper.arguments = arguments; helper.standardOutput = pipe
+        try helper.run(); old.waitUntilExit(); helper.waitUntilExit()
+        #expect(String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self) == "/My \"Apps\"/Say Pill.app\n")
+        #expect(Date().timeIntervalSince(began) > 0.5)
+    }
+    /// macOS 27.0 has a bug: it never asks. See InputSource.macOSAsks.
+    @Test func avoidsTheMacOSVersionThatNeverAsks() {
+        func asks(_ a: Int, _ b: Int, _ c: Int = 0) -> Bool { InputSource.macOSAsks(.init(majorVersion: a, minorVersion: b, patchVersion: c)) }
+        #expect(!asks(27, 0) && !asks(27, 0, 1))
+        #expect(asks(14, 0) && asks(15, 0) && asks(26, 0) && asks(27, 1) && asks(27, 3, 1) && asks(28, 0))
+    }
+    /// The setup is only for new people. Everyone else finds the old permission in the settings.
+    @MainActor @Test func showsTheSetupOnlyToNewPeople() throws {
+        #expect(AppDelegate.stateAtLaunch(.new, ready: false) == .new && AppDelegate.stateAtLaunch(.new, ready: true) == .done)
+        #expect(AppDelegate.stateAtLaunch(.started, ready: true) == .started && AppDelegate.stateAtLaunch(.done, ready: false) == .done)
+        let store = UserDefaults(suiteName: "saypill-tests-setup")!; defer { store.removePersistentDomain(forName: "saypill-tests-setup") }
+        store.set("switching", forKey: "setup")  // left over from 0.2
+        #expect(Settings(store: store, folder: FileManager.default.temporaryDirectory).setup == .done)
     }
     @Test func strangersCannotUseTheLink() throws {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("link-\(getpid()).sock").path

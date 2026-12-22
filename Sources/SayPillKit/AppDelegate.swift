@@ -27,29 +27,18 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         controller.activate()
         _ = updates  // starts the daily check
         let settings = controller.settings
-        settings.setup = Self.stateAtLaunch(settings.setup, ready: controller.allAllowed && settings.model.isInstalled, hasOldAccess: controller.hasOldAccess, kept: settings.keptOldAccess, hasSwitched: controller.hasSwitched)
-        switch settings.setup {
-        case .new, .started: openSetup()
-        case .switching: openSwitch()
-        case .done: if !controller.allAllowed || !settings.model.isInstalled { openSettings() }
-        }
+        let ready = controller.allAllowed && settings.model.isInstalled
+        settings.setup = Self.stateAtLaunch(settings.setup, ready: ready)
+        if settings.setup != .done { openSetup() }
+        else if !ready || controller.hasOldAccess && !settings.sawOldAccess { openSettings() }  // the old access only once
+        if controller.hasOldAccess { settings.sawOldAccess = true }
     }
 
-    static func stateAtLaunch(_ state: Settings.SetupState, ready: Bool, hasOldAccess: Bool, kept: Bool, hasSwitched: Bool) -> Settings.SetupState {
-        switch state {
-        case .started: return .started
-        case .switching: return hasSwitched ? .done : .switching
-        case .new where !ready: return .new
-        case .new, .done: return hasOldAccess && !kept ? .switching : .done  // .new: used SayPill before there was a setup
-        }
-    }
+    /// New but ready: used SayPill before there was a setup.
+    static func stateAtLaunch(_ state: Settings.SetupState, ready: Bool) -> Settings.SetupState { state == .new && ready ? .done : state }
 
     public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        switch controller.settings.setup {
-        case .switching: openSwitch()
-        case .done where setupWindow == nil: openSettings()
-        default: openSetup()
-        }
+        if controller.settings.setup == .done, setupWindow == nil { openSettings() } else { openSetup() }
         return false
     }
 
@@ -78,7 +67,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
 
     @objc private func openSettings() {
         if window == nil {
-            let new = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(controller: controller, updates: updates, place: place, showSetup: { [weak self] in self?.openSetup(from: .permissions) }, showSwitch: { [weak self] in self?.openSwitch() })))
+            let new = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(controller: controller, updates: updates, place: place, showSetup: { [weak self] in self?.openSetup(from: .permissions) })))
             new.title = "SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
             new.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]  // open where the user is, also over full-screen apps
             new.center()
@@ -88,17 +77,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         window?.makeKeyAndOrderFront(nil)
     }
 
-    private func openSwitch() { controller.settings.setup = .switching; openSetup(from: .permissions, switching: true) }
-
-    private func openSetup(from step: SetupModel.Step? = nil, switching: Bool = false) {
+    private func openSetup(from step: SetupModel.Step? = nil) {
         if setupWindow == nil {
             if controller.settings.setup == .new { controller.settings.setup = .started }
-            let model = SetupModel(controller: controller, from: step, switching: switching) { [weak self] in
+            let model = SetupModel(controller: controller, from: step) { [weak self] in
                 self?.controller.settings.setup = .done
                 self?.setupWindow?.close()
             }
             let new = NSWindow(contentViewController: NSHostingController(rootView: SetupView(setup: model)))
-            new.title = switching ? "SayPill" : "Set Up SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
+            new.title = "Set Up SayPill"; new.styleMask = [.titled, .closable, .miniaturizable]; new.isReleasedWhenClosed = false
             new.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
             new.delegate = self
             new.center()
@@ -112,8 +99,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
     public func windowWillClose(_ notification: Notification) {
         guard notification.object as? NSWindow === setupWindow else { return }
         setup?.stopListening()
-        // Not now: SayPill keeps working with the old access. If that is already gone, it asks again at the next start.
-        if controller.settings.setup == .switching, controller.fullAccess { controller.settings.setup = .done; controller.settings.keptOldAccess = true }
         setup = nil; setupWindow = nil
     }
 

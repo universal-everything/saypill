@@ -45,10 +45,10 @@ public enum Screenshots {
         try save(backdrop { picture(window("Set Up SayPill", size: CGSize(width: 580, height: 640), before: { fresh.micAllowed = true; fresh.keysAllowed = false; fresh.inputAdded = false; fresh.fullAccess = false; fresh.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: fresh, from: .permissions)) }) }, folder.appendingPathComponent("setup.png"))
 
         // What people see who come from a version with access to all apps.
-        for (n, (keys, input, full, byHand)) in [(false, false, true, false), (true, false, true, false), (true, true, true, false), (true, true, false, false), (true, true, true, true)].enumerated() {
+        for (n, (allowed, byHand)) in [(false, false), (true, false), (true, true)].enumerated() {
             let old = DictationController(settings: settings)
-            let shot = window("SayPill", size: CGSize(width: 580, height: 640), before: { old.micAllowed = true; old.keysAllowed = keys; old.inputAdded = input; old.fullAccess = full; old.removeByHand = byHand; old.fnUse = .nothing }) { SetupView(setup: SetupModel(controller: old, switching: true)) }
-            try save(backdrop { picture(shot) }, folder.appendingPathComponent("switch-\(n + 1).png"))
+            let shot = window("SayPill", size: CGSize(width: 560, height: 640), before: { old.micAllowed = true; old.keysAllowed = true; old.inputAdded = allowed; old.fullAccess = true; old.removeByHand = byHand; old.fnUse = .nothing }) { SettingsView(controller: old) }
+            try save(backdrop { picture(shot) }, folder.appendingPathComponent("old-\(n + 1).png"))
         }
 
         for page in [SettingsView.Page.general, .models, .dictionary, .privacy] {

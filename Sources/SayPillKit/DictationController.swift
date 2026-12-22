@@ -31,11 +31,11 @@ public final class DictationController: ObservableObject {
     var allAllowed: Bool { micAllowed && appsAllowed && (keysAllowed || fullAccess) }
     /// Still allowed from an older version, but no longer needed.
     var hasOldAccess: Bool { InputSource.isAvailable && fullAccess }
-    /// Everything works without the old access, and it is gone.
-    var hasSwitched: Bool { micAllowed && inputAdded && keysAllowed && !fullAccess }
     /// macOS didn't let SayPill give up its old access, so it has to be done by hand.
     @Published var removeByHand = false
     @Published var inputProblem: String?
+    /// The Allow button was clicked a while ago and nothing was allowed. Perhaps macOS didn't ask.
+    @Published var askedInVain = false
     @Published var fnUse = FnKey.use
     /// Fn also does something in macOS, and SayPill can't prevent that.
     var fnClashes: Bool { settings.trigger == .fn && !fullAccess && fnUse != .nothing }
@@ -81,6 +81,7 @@ public final class DictationController: ObservableObject {
     func refreshPermissions() {
         let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized, added = InputSource.isAdded, keys = Permissions.keys, full = Permissions.allApps
         if let hotkey, keys || full, !hotkey.isRunning || full != fullAccess { log.info("key listener started: \(hotkey.start(full: full)), full: \(full)") }
+        if let hotkey, !keys, !full, hotkey.isRunning { hotkey.stop(); log.info("key listener stopped") }
         if full != fullAccess { fullAccess = full; if !full { removeByHand = false } }
         let use = FnKey.use
         if use != fnUse { fnUse = use }
@@ -268,17 +269,32 @@ public final class DictationController: ObservableObject {
             inputProblem = await InputSource.add()
             for _ in 0..<8 where !InputSource.isAdded { try? await Task.sleep(for: .milliseconds(250)) }
             refreshPermissions()
+            try? await Task.sleep(for: .seconds(15))
+            if !InputSource.isAdded, inputProblem == nil { askedInVain = true }
         }
     }
     func stopTyping() { InputSource.remove(); refreshPermissions() }
     func askForKeys() { Permissions.askForKeys(); refreshPermissions() }
     func giveUpOldAccess() {
         Task {
-            await Permissions.giveUpAllApps()
+            await Permissions.giveUp("Accessibility", "PostEvent")
             for _ in 0..<6 where Permissions.allApps { try? await Task.sleep(for: .milliseconds(250)) }
             refreshPermissions()
             log.info("old access gone: \(!self.fullAccess)")
             if fullAccess { removeByHand = true; openSystemSettings("com.apple.preference.security?Privacy_Accessibility") }
+        }
+    }
+    func stopMicrophone() { giveUp("Microphone", page: "Privacy_Microphone") { self.micAllowed } }
+    func stopKeys() { giveUp("ListenEvent", page: "Privacy_ListenEvent") { self.keysAllowed } }
+    /// macOS removes it at once, but tells a running SayPill only at its next start, and until then the key keeps working. So SayPill starts again, and its settings open because something is missing.
+    /// If macOS doesn't let SayPill remove it, its own page opens, where the user can.
+    private func giveUp(_ service: String, page: String, stillAllowed: @escaping () -> Bool) {
+        Task {
+            let removed = await Permissions.giveUp(service)
+            for _ in 0..<6 { refreshPermissions(); if !stillAllowed() { break }; try? await Task.sleep(for: .milliseconds(250)) }
+            log.info("\(service, privacy: .public) removed: \(removed), noticed: \(!stillAllowed())")
+            guard stillAllowed() else { return }
+            if removed { startAgain() } else { openSystemSettings("com.apple.preference.security?\(page)") }
         }
     }
     func askForApps() { askedForApps = true; Permissions.askForAllApps() }

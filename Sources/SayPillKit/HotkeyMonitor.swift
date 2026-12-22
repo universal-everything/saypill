@@ -73,7 +73,7 @@ final class HotkeyMonitor {
         return true
     }
 
-    private func stop() {
+    func stop() {
         let (ports, running) = lock.withLock { defer { tap = nil; others = nil; loop = nil; machine.reset() }; return ([tap, others], loop) }
         for case let port? in ports { CFMachPortInvalidate(port) }
         if let running { CFRunLoopStop(running) }

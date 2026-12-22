@@ -19,12 +19,9 @@ public final class SetupModel: ObservableObject {
     private let log = Logger(subsystem: "io.universaleverything.saypill", category: "setup")
     private var recorder: AudioRecorder?
 
-    /// Only the permissions, for people whose SayPill still has access to all apps from an older version.
-    let switching: Bool
-
-    public init(controller: DictationController, from step: Step? = nil, switching: Bool = false, onFinish: @escaping () -> Void = {}) {
-        self.controller = controller; self.onFinish = onFinish; self.switching = switching
-        self.step = step ?? (switching ? .permissions : Self.firstOpen(allowed: controller.allAllowed, installed: controller.settings.model.isInstalled))
+    public init(controller: DictationController, from step: Step? = nil, onFinish: @escaping () -> Void = {}) {
+        self.controller = controller; self.onFinish = onFinish
+        self.step = step ?? Self.firstOpen(allowed: controller.allAllowed, installed: controller.settings.model.isInstalled)
     }
 
     /// Someone who quit halfway continues where something is missing.
@@ -39,14 +36,12 @@ public final class SetupModel: ObservableObject {
         }
     }
     var canContinue: Bool {
-        if switching { return controller.hasSwitched }
         let model = controller.settings.model
         return Self.canContinue(step, allowed: controller.allAllowed, installed: model.isInstalled, downloading: controller.downloads[model.id] != nil)
     }
 
     func next() {
         guard canContinue else { return }
-        if switching { onFinish(); return }
         if let next = Step(rawValue: step.rawValue + 1) { step = next } else { onFinish() }
     }
     func back() { if let previous = Step(rawValue: step.rawValue - 1) { step = previous } }
@@ -111,9 +106,9 @@ public struct SetupView: View {
             HStack {
                 if setup.step != .permissions { Button("Back", action: setup.back) }
                 Spacer()
-                if !setup.switching { HStack(spacing: 7) {
+                HStack(spacing: 7) {
                     ForEach(SetupModel.Step.allCases, id: \.self) { Circle().fill($0 == setup.step ? Color.accentColor : .secondary.opacity(0.3)).frame(width: 7, height: 7) }
-                }.accessibilityElement(children: .ignore).accessibilityLabel("Step \(setup.step.rawValue + 1) of \(SetupModel.Step.allCases.count)") }
+                }.accessibilityElement(children: .ignore).accessibilityLabel("Step \(setup.step.rawValue + 1) of \(SetupModel.Step.allCases.count)")
                 Spacer()
                 Button(nextLabel, action: setup.next).buttonStyle(.borderedProminent).disabled(!setup.canContinue)
             }.padding(.horizontal, 24).padding(.vertical, 14)
@@ -124,7 +119,7 @@ public struct SetupView: View {
 
     private var title: String {
         switch setup.step {
-        case .permissions: return setup.switching ? "SayPill needs less access now" : "Welcome to SayPill"
+        case .permissions: return "Welcome to SayPill"
         case .model: return "Download the speech model"
         case .microphone: return "Say something"
         case .practice: return "Try it"
@@ -132,7 +127,6 @@ public struct SetupView: View {
     }
     private var subtitle: String {
         switch setup.step {
-        case .permissions where setup.switching: return controller.hasSwitched ? "You’re all set. SayPill now works with smaller permissions, and the old one is gone." : "This version works with smaller permissions. Please allow them here, then remove the old one."
         case .permissions: return "Talk, and SayPill types it into the app you’re using. Everything happens on this Mac. Your voice and your text never leave it."
         case .model: return "SayPill needs it to turn your voice into text. You only download it once. After that, SayPill works without the internet."
         case .microphone: return "The bars should move when you talk and stay flat when you’re quiet."
@@ -140,7 +134,6 @@ public struct SetupView: View {
         }
     }
     private var nextLabel: String {
-        if setup.switching { return "Done" }
         switch setup.step {
         case .microphone: return setup.heard ? "Continue" : "Skip"
         case .practice: return "Done"
@@ -154,7 +147,6 @@ public struct SetupView: View {
                 PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
                 TypingPermission(controller: controller)
             } footer: { if !InputSource.isAvailable { note(Self.accessHelp) } }
-            if setup.switching { Section { OldAccess(controller: controller) } }
             if controller.fnClashes { Section { FnHint(controller: controller) } }
             Section { Button("How SayPill Protects Your Privacy…") { showPrivacy = true } }
         }.formStyle(.grouped)
@@ -167,6 +159,7 @@ public struct SetupView: View {
     }
     static var accessHelp: String {
         let use = "SayPill uses this access only to notice the dictation key, see where your cursor is, and paste your text there."
+        if InputSource.isSigned { return use + " It can work with less access, but a bug in macOS 27.0 prevents that. Once you’ve updated macOS, you can switch in SayPill’s settings." }
         if #available(macOS 27.3, *) { return "The warning looks alarming because macOS lists everything an app with this access could do. " + use }
         return use
     }
@@ -269,28 +262,30 @@ struct AccessStepList: View {
 /// The permission to type: SayPill Input where possible, access to all apps in builds without a certificate.
 struct TypingPermission: View {
     @ObservedObject var controller: DictationController
+    /// In the settings, everything can also be turned off again.
+    var canStop = false
     var body: some View {
         if InputSource.isAvailable {
-            PermissionRow(name: "Dictation key", why: "Lets SayPill notice when you press \(controller.settings.trigger.label).", how: "Click Allow. In the list that opens, turn on the switch next to SayPill. If your Mac offers to quit and reopen SayPill, accept it.", ok: controller.keysAllowed, ask: controller.askForKeys)
-            PermissionRow(name: "Typing into your apps", why: "Lets SayPill put your words where your cursor is.", how: "Click Allow, then click Allow again when your Mac asks. It warns that the developer could see what you type. It shows this warning for every app of this kind. SayPill never saves or sends what you type.", ok: controller.inputAdded, ask: controller.askToType)
+            PermissionRow(name: "Dictation key", why: "Lets SayPill notice when you press \(controller.settings.trigger.label).", how: "Click Allow. In the list that opens, turn on the switch next to SayPill. If your Mac offers to quit and reopen SayPill, accept it.", ok: controller.keysAllowed, ask: controller.askForKeys, stop: canStop ? { controller.stopKeys() } : nil)
+            PermissionRow(name: "Typing into your apps", why: "Lets SayPill put your words where your cursor is.", how: "Click Allow, then click Allow again when your Mac asks. It warns that the developer could see what you type. It shows this warning for every app of this kind. SayPill never saves or sends what you type.", ok: controller.inputAdded, ask: controller.askToType, stop: canStop ? { controller.stopTyping() } : nil)
             if let problem = controller.inputProblem, !controller.inputAdded { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            else if controller.askedInVain, !controller.inputAdded { Label("Did your Mac not ask? Some versions of macOS have a bug here. Update macOS in System Settings, under General, then click Allow again.", systemImage: "questionmark.circle").foregroundStyle(.orange) }
         } else {
-            PermissionRow(name: "Access to all apps", why: "To notice the dictation key and paste into any app.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings)
+            PermissionRow(name: "Access to all apps", why: "To notice the dictation key and paste into any app.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings, stop: canStop ? { controller.giveUpOldAccess() } : nil)
             AccessSteps(controller: controller)
         }
     }
 }
 
-/// For people who come from a version before 0.2. Last, so that dictation keeps working until the new permissions are there.
+/// For people who come from a version before 0.2. Removes the old access with one click, right in the settings.
 struct OldAccess: View {
     @ObservedObject var controller: DictationController
     private var place: String { if #available(macOS 27.3, *) { return "System & App Protection Override" } else { return "Accessibility" } }
     var body: some View {
         LabeledContent {
-            if controller.fullAccess { Button("Remove", action: controller.giveUpOldAccess).disabled(!controller.inputAdded || !controller.keysAllowed) }
-            else { Label("Removed", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
-        } label: { Text("Old permission from an earlier version"); Text(!controller.fullAccess ? "It’s gone. SayPill no longer has access to all your apps." : "An earlier version of SayPill needed access to all your apps. This version doesn’t. " + (controller.inputAdded && controller.keysAllowed ? "You can remove it now." : "Once you’ve allowed the permissions above, you can remove it here.")) }
-        if controller.removeByHand, controller.fullAccess {
+            Button("Remove", action: controller.giveUpOldAccess)
+        } label: { Text("Old permission from an earlier version"); Text("An earlier version of SayPill needed access to all your apps. This version doesn’t. " + (controller.inputAdded && controller.keysAllowed ? "You can remove it now." : "SayPill still uses it until you’ve allowed everything above.")) }
+        if controller.removeByHand {
             Label { Text("Please remove it by hand. In System Settings, open **Privacy & Security**, then **\(place)**. Select **SayPill** and click **−** below the list.").fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "hand.point.right").foregroundStyle(.orange) }
         }
     }
@@ -316,9 +311,15 @@ struct PermissionRow: View {
     /// What to do, shown only until it is allowed.
     var how: String?
     let ok: Bool, ask: () -> Void
+    var stop: (() -> Void)?
     var body: some View {
         LabeledContent {
-            if ok { Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green) } else { Button("Allow…", action: ask) }
+            if ok {
+                HStack(spacing: 10) {
+                    Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    if let stop { Button("Turn Off", action: stop).accessibilityLabel("Turn off \(name)") }
+                }
+            } else { Button("Allow…", action: ask) }
         } label: {
             Text(name)
             Text(why)
