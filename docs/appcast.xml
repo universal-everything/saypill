@@ -2,19 +2,17 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>SayPill</title>
 <item>
-<title>SayPill 0.2.3</title>
-<pubDate>Wed, 23 Dec 2026 00:32:41 +0000</pubDate>
-<sparkle:version>8</sparkle:version>
-<sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
+<title>SayPill 0.2.5</title>
+<pubDate>Wed, 23 Dec 2026 16:07:30 +0000</pubDate>
+<sparkle:version>10</sparkle:version>
+<sparkle:shortVersionString>0.2.5</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<description sparkle:format="markdown"><![CDATA[- On macOS 27.0, clicking Allow for typing only opened the Keyboard settings, because of a bug in that version of macOS. SayPill now uses a different permission there and shows you how to turn it on. Updating macOS also helps.
-- New: extended access for apps like Spark that don't let SayPill type. It is optional and off. SayPill explains what it means before you allow it, and then presses ⌘V for you in those apps.
-- You can turn each permission off again right in the settings.
-- Numbers follow the format of your Mac's region, for example 1,234.50 or 1.234,50.
-- The sound wave also moves when your microphone is quiet, for example during a FaceTime call.
-- The old permission from version 0.1 can be removed with one click.
-- New Quit SayPill button in the settings.]]></description>
-<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2.3/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="h+L3DVxEpzA753qP6QBc7LlWcNfeUA71DLi1N3eh8gGurANr/RQhoFnlzR3LKrfZo8JjEhTmrn+7ip4VoNVHBw==" length="8098558" />
+<description sparkle:format="markdown"><![CDATA[- Check for Updates is now at the bottom of the SayPill menu, below the version number.
+- On some Macs, SayPill doesn’t appear in the Input Monitoring list by itself. The setup now shows you how to add it with the + button.
+- If downloading the speech model fails during the setup, you can try again right there.
+- If Hugging Face, where the speech models come from, doesn’t work, SayPill now gets them from its own GitHub page. It also checks that nobody has changed them.
+- SayPill tells you when it needs to be moved to your Applications folder first, so that your Mac remembers what you allow.]]></description>
+<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2.5/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="2T3KfvBQI5ejmj2+4vjG9SimfZgZaygmSgCtp5QXySAynpt5+PKBmuv/O5pI1BjWfS3f76R49QO5YLh6XWY3Dw==" length="8121237" />
 </item>
 </channel>
 </rss>
