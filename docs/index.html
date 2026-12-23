@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>SayPill: free dictation for your Mac</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free dictation for your Mac. Hold Fn, say it, done. No cloud, no account, and your voice never leaves your computer.">
+<meta name="description" content="Free dictation for your Mac. Hold a key, say it, done. No cloud, no account, and your voice never leaves your computer.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SayPill"><meta property="og:url" content="https://saypill.com/">
-<meta property="og:title" content="SayPill: talk, and your Mac types"><meta property="og:description" content="Free dictation for your Mac. Hold Fn, say it, done. No cloud, no account, and your voice never leaves your computer.">
+<meta property="og:title" content="SayPill: talk, and your Mac types"><meta property="og:description" content="Free dictation for your Mac. Hold a key, say it, done. No cloud, no account, and your voice never leaves your computer.">
 <meta property="og:image" content="https://saypill.com/social.jpg"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta property="og:image:alt" content="Talk. Your Mac types. The SayPill pill with a sound wave.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://saypill.com/"><link rel="icon" href="icon.png"><script>document.documentElement.classList.add("js")</script><link rel="stylesheet" href="style.css">
@@ -15,10 +15,10 @@
 <header id="top"><a class="logo" href="./"><img src="icon.png" alt="">SayPill</a><nav aria-label="Main"><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#setup">Setup</a><a href="#questions">Questions</a><a href="https://github.com/universal-everything/saypill">Source code</a></nav><a class="btn small" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download</a></header>
 <main>
 <section class="hero">
-<h1>Hold Fn. Say it.<br><span class="g">It’s typed.</span></h1>
+<h1>Hold a key. Say it.<br><span class="g rainbow">It’s typed.</span></h1>
 <p class="sub">SayPill is free dictation for your Mac. It types what you say into any app, and your voice never leaves your computer.</p>
 <div class="go"><a class="btn" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download for Mac <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a><a class="btn light" href="https://github.com/universal-everything/saypill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg> See the code</a></div>
-<ul class="ticks"><li>Free, also at work</li><li>No account</li><li>Works without internet</li></ul>
+<ul class="ticks"><li>No account</li><li>No subscription</li><li>Works offline</li></ul>
 <div class="stage">
 <img class="float" src="objects/mic.png" alt="" width="480" height="480"><img class="float" src="objects/bubble.png" alt="" width="480" height="480"><img class="float" src="objects/cursor.png" alt="" width="480" height="480"><img class="float" src="objects/pill.png" alt="" width="480" height="480">
 <div class="demo" id="demo" data-s="idle">
@@ -30,7 +30,7 @@ Best regards,
 Tom</p></div>
 <div class="desk">
 <button class="key" id="key" type="button" aria-describedby="hint"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg></button>
-<div class="say"><p id="said" aria-hidden="true"></p><p id="hint">Try it: hold the key. This demo never uses your microphone.</p></div>
+<div class="say"><p class="said" aria-hidden="true"><span id="said"></span></p><p id="hint">Try it: hold the key.</p></div>
 <div class="live" aria-hidden="true"><span class="wave"></span><span class="busy"><i></i><i></i><i></i></span></div>
 </div>
 </div>

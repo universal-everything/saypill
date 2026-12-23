@@ -9,20 +9,27 @@ const samples = [
 ];
 let next = 0, since = 0, words, wait, auto = [];
 
+// The spoken words stay on one line: when it is full, they glide to the left.
+function speak(text) {
+  said.textContent = text;
+  const over = Math.max(0, Math.ceil(said.offsetWidth - said.parentNode.clientWidth));
+  said.style.transform = `translateX(${-over}px)`; said.parentNode.classList.toggle('full', over > 0);
+}
+
 function press() {
   if (demo.dataset.s === 'rec') return;
   clearTimeout(wait); clearInterval(words);
   const [name, speech] = samples[next], all = speech.split(' ');
   let n = 0;
-  since = Date.now(); demo.dataset.s = 'rec'; app.textContent = name; got.textContent = ''; said.textContent = ''; hint.textContent = '';
-  words = setInterval(() => { said.textContent = all.slice(Math.max(0, ++n - 9), n).join(' '); if (n >= all.length) clearInterval(words); }, 130);
+  since = Date.now(); demo.dataset.s = 'rec'; app.textContent = name; got.textContent = ''; speak(''); hint.textContent = '';
+  words = setInterval(() => { speak(all.slice(0, ++n).join(' ')); if (n >= all.length) clearInterval(words); }, 130);
 }
 function release() {
   if (demo.dataset.s !== 'rec') return;
-  clearInterval(words); said.textContent = '';
+  clearInterval(words); speak('');
   if (Date.now() - since < 400) { demo.dataset.s = 'idle'; hint.textContent = 'Keep holding the key for a moment.'; return; }
   demo.dataset.s = 'busy';
-  wait = setTimeout(() => { demo.dataset.s = 'idle'; got.textContent = samples[next][2]; next = (next + 1) % samples.length; hint.textContent = 'Your turn: hold the key. This demo never uses your microphone.'; }, 450);
+  wait = setTimeout(() => { demo.dataset.s = 'idle'; got.textContent = samples[next][2]; next = (next + 1) % samples.length; hint.textContent = 'Your turn: hold the key.'; }, 450);
 }
 const mine = () => { auto.forEach(clearTimeout); auto = []; };
 
