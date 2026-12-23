@@ -86,7 +86,7 @@ details p{color:var(--soft);margin-bottom:22px}
 footer{background:var(--up);padding:26px var(--pad) 34px;font-size:15px;display:flex;flex-wrap:wrap;gap:10px 26px}footer span{margin-right:auto}
 
 .text{max-width:720px;margin:auto;padding:clamp(48px,7vw,104px) 0}.band{padding:0 max(5vw,20px)}
-.text h1{font-size:clamp(40px,6vw,64px);margin-bottom:28px}.text h2{font-size:26px;letter-spacing:-.02em;line-height:1.2;margin:38px 0 8px;max-width:none}
+.text h1{font-size:clamp(40px,6vw,64px);margin-bottom:28px}.text h2{font-size:26px;letter-spacing:-.02em;line-height:1.2;margin:38px 0 8px;max-width:none}.text h3{font-size:19px;letter-spacing:-.01em;margin:22px 0 4px}.text h3+p{margin-top:0}
 
 @media(max-width:860px){
 .hero,.langs,.faq,.clicks,.states,.nos div{grid-template-columns:minmax(0,1fr)}
