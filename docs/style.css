@@ -112,8 +112,8 @@ kbd{font-family:inherit;font-size:12.5px;font-weight:600;line-height:24px;width:
 .stays{display:grid;grid-template-columns:5fr 7fr;gap:32px 40px;align-items:center}
 .stays>div p{font-size:clamp(17px,1.5vw,19px);margin-top:18px;max-width:22em}
 .stays ul{list-style:none;margin:0;padding:0}
-.stays li{display:grid;grid-template-columns:60px 1fr;gap:20px;align-items:center;padding:15px 0}.stays li+li{border-top:1px solid var(--line)}
-.stays li img{width:68px;max-width:none;margin:-6px -4px}.stays h3{font-size:18px}.stays li p{margin-top:3px;font-size:15.5px}
+.stays li{display:grid;grid-template-columns:100px 1fr;gap:24px;align-items:center;padding:15px 0}.stays li+li{border-top:1px solid var(--line)}
+.stays li img{width:116px;max-width:none;margin:-12px -8px}.stays h3{font-size:18px}.stays li p{margin-top:3px;font-size:15.5px}
 
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .four .card{padding:28px}.four h3{font-size:20px}.four p{font-size:15px}
@@ -170,6 +170,7 @@ header nav{display:none}header{grid-template-columns:1fr auto}
 .cols{grid-template-columns:1fr 1fr}.cols>div:first-child{grid-column:1/-1}
 }
 @media(max-width:560px){
+.stays li{grid-template-columns:76px 1fr;gap:18px}.stays li img{width:90px;margin:-8px -7px}
 .hero .ticks{margin-top:40px;gap:10px 22px;font-size:17px}.hero .ticks li{gap:8px}.hero .ticks li::before{width:21px;height:21px}
 section{padding-left:16px;padding-right:16px}
 .card{padding:26px 22px;border-radius:28px}.four,.two{grid-template-columns:1fr}.four .card{min-height:0}
