@@ -56,7 +56,7 @@ public struct SettingsView: View {
                 PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone, stop: controller.stopMicrophone)
                 TypingPermission(controller: controller, canStop: true)
                 if controller.fnClashes { FnHint(controller: controller) }
-                if controller.hasOldAccess { OldAccess(controller: controller) }
+                if InputSource.isAvailable { ExtendedAccess(controller: controller) }
             }
             Section("Dictation") {
                 Picker("Dictation key", selection: $settings.trigger) { ForEach(TriggerKey.allCases) { Text($0.label).tag($0) } }

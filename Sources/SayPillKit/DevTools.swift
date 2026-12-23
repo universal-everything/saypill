@@ -159,7 +159,7 @@ public enum DevTools {
         for v in [0.1, 0.3, 0.7, 0.9, 0.5, 0.2, 0.4, 0.8, 1, 0.6, 0.3, 0.5, 0.2, 0.1] as [Float] { controller.meter.push(v) }
         let phases: [(String, DictationController.Phase)] = [("idle", .idle), ("hold", .recording(handsFree: false)), ("handsfree", .recording(handsFree: true)),
             ("working", .working), ("preparing", .preparing), ("message", .message("Password entry is active, so nothing was typed")),
-            ("paste", .pasteYourself("No text field. Select one and press")), ("allow", .pasteYourself("SayPill needs access. For now, press"))]
+            ("paste", .pasteYourself("Couldn’t type here. Click a text field, then")), ("allow", .pasteYourself("SayPill needs access. For now, press"))]
         let sheet = VStack(spacing: 14) {
             ForEach(phases, id: \.0) { item in
                 let c = { () -> DictationController in let c = DictationController(settings: settings); if case .pasteYourself = item.1 { c.show(item.1, seconds: 7) } else { c.phase = item.1 }; controller.meter.levels.forEach(c.meter.push); return c }()

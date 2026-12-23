@@ -30,7 +30,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         let ready = controller.allAllowed && settings.model.isInstalled
         settings.setup = Self.stateAtLaunch(settings.setup, ready: ready)
         if settings.setup != .done { openSetup() }
-        else if !ready || controller.hasOldAccess && !settings.sawOldAccess { openSettings() }  // the old access only once
+        else if !ready || settings.openSettingsOnce || controller.hasOldAccess && !settings.sawOldAccess { openSettings() }  // the old access only once
+        settings.openSettingsOnce = false
         if controller.hasOldAccess { settings.sawOldAccess = true }
     }
 

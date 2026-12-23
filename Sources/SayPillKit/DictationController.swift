@@ -30,7 +30,7 @@ public final class DictationController: ObservableObject {
     var appsAllowed: Bool { inputAdded || fullAccess }
     var allAllowed: Bool { micAllowed && appsAllowed && (keysAllowed || fullAccess) }
     /// Still allowed from an older version, but no longer needed.
-    var hasOldAccess: Bool { InputSource.isAvailable && fullAccess }
+    var hasOldAccess: Bool { InputSource.isAvailable && fullAccess && !settings.extendedAccess }
     /// macOS didn't let SayPill give up its old access, so it has to be done by hand.
     @Published var removeByHand = false
     @Published var inputProblem: String?
@@ -205,7 +205,7 @@ public final class DictationController: ObservableObject {
             if !InputSource.isAvailable, !askedForApps { askForApps() }  // once per launch, not after every dictation
         case .nowhereToPaste:
             copyToClipboard(text, onlyThisMac: true)
-            show(.pasteYourself("No text field. Select one and press"), seconds: Self.pasteNoteSeconds)
+            show(.pasteYourself("Couldn’t type here. Click a text field, then"), seconds: Self.pasteNoteSeconds)
         case .replaced:
             show("Not pasted. You can find it in History")
         }
@@ -277,13 +277,18 @@ public final class DictationController: ObservableObject {
     func askForKeys() { Permissions.askForKeys(); refreshPermissions() }
     func giveUpOldAccess() {
         Task {
-            await Permissions.giveUp("Accessibility", "PostEvent")
+            let removed = await Permissions.giveUp("Accessibility", "PostEvent")
             for _ in 0..<6 where Permissions.allApps { try? await Task.sleep(for: .milliseconds(250)) }
             refreshPermissions()
             log.info("old access gone: \(!self.fullAccess)")
-            if fullAccess { removeByHand = true; openSystemSettings("com.apple.preference.security?Privacy_Accessibility") }
+            settings.extendedAccess = false
+            guard fullAccess else { return }
+            if removed { restart() } else { removeByHand = true; openSystemSettings("com.apple.preference.security?Privacy_Accessibility") }
         }
     }
+    private func restart() { settings.openSettingsOnce = true; startAgain() }
+    /// For apps that take no text from SayPill Input: SayPill presses ⌘V there.
+    func askForExtendedAccess() { settings.extendedAccess = true; askForAppsOrOpenSettings() }
     func stopMicrophone() { giveUp("Microphone", page: "Privacy_Microphone") { self.micAllowed } }
     func stopKeys() { giveUp("ListenEvent", page: "Privacy_ListenEvent") { self.keysAllowed } }
     /// macOS removes it at once, but tells a running SayPill only at its next start, and until then the key keeps working. So SayPill starts again, and its settings open because something is missing.
@@ -294,7 +299,7 @@ public final class DictationController: ObservableObject {
             for _ in 0..<6 { refreshPermissions(); if !stillAllowed() { break }; try? await Task.sleep(for: .milliseconds(250)) }
             log.info("\(service, privacy: .public) removed: \(removed), noticed: \(!stillAllowed())")
             guard stillAllowed() else { return }
-            if removed { startAgain() } else { openSystemSettings("com.apple.preference.security?\(page)") }
+            if removed { restart() } else { openSystemSettings("com.apple.preference.security?\(page)") }
         }
     }
     func askForApps() { askedForApps = true; Permissions.askForAllApps() }

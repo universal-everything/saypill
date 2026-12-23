@@ -36,7 +36,7 @@ public enum Screenshots {
                 state(.recording(handsFree: false), "Hold Fn and talk")
                 state(.recording(handsFree: true), "Tap Fn twice for hands-free")
                 state(.working, "Turning speech into text")
-                state(.pasteYourself("No text field. Select one and press"), "No text field? Nothing gets lost")
+                state(.pasteYourself("Couldn’t type here. Click a text field, then"), "No text field? Nothing gets lost")
             }
         }, folder.appendingPathComponent("pill.png"))
 
@@ -50,6 +50,10 @@ public enum Screenshots {
             let shot = window("SayPill", size: CGSize(width: 560, height: 640), before: { old.micAllowed = true; old.keysAllowed = true; old.inputAdded = allowed; old.fullAccess = true; old.removeByHand = byHand; old.fnUse = .nothing }) { SettingsView(controller: old) }
             try save(backdrop { picture(shot) }, folder.appendingPathComponent("old-\(n + 1).png"))
         }
+
+        let spark = DictationController(settings: settings)
+        let shot = window("SayPill", size: CGSize(width: 560, height: 700), before: { spark.fullAccess = false }) { Form { ExtendedAccess(controller: spark, open: true) }.formStyle(.grouped) }
+        try save(backdrop { picture(shot) }, folder.appendingPathComponent("extended.png"))
 
         for page in [SettingsView.Page.general, .models, .dictionary, .privacy] {
             let c = DictationController(settings: settings)

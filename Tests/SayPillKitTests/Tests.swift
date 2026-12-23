@@ -226,10 +226,16 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, interleaved: false, channelLayout: layout)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2)!
         buffer.frameLength = 2
-        for c in 0..<3 { for i in 0..<2 { buffer.floatChannelData![c][i] = Float(c) * 0.3 } }
+        for c in 0..<3 { for i in 0..<2 { buffer.floatChannelData![c][i] = Float(c + 1) * 0.3 } }
         let mono = AudioRecorder.mono(buffer)!
-        #expect(abs(mono.floatChannelData![0][1] - 0.3) < 0.0001)
+        #expect(abs(mono.floatChannelData![0][1] - 0.6) < 0.0001)
         #expect(mono.format.channelCount == 1)
+        for i in 0..<2 { buffer.floatChannelData![0][i] = 0; buffer.floatChannelData![1][i] = 0.001 }  // during a call
+        let call = AudioRecorder.mono(buffer)!  // kept: its memory goes away with it
+        #expect(abs(call.floatChannelData![0][1] - 0.9) < 0.0001, "silent channels don't make the voice quieter")
+        for c in 0..<3 { for i in 0..<2 { buffer.floatChannelData![c][i] = 0 } }
+        let silence = AudioRecorder.mono(buffer)!
+        #expect(silence.floatChannelData![0][0] == 0)
     }
 }
 

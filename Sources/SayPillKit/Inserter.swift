@@ -2,10 +2,12 @@ import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
 import InputLink
+import os
 
 /// Puts text at the cursor of whatever app is in front, by pasting, then gives the clipboard back.
 @MainActor
 enum Inserter {
+    private static let log = Logger(subsystem: "io.universaleverything.saypill", category: "insert")
     enum Outcome: Equatable { case inserted, passwordField, notAllowed, nowhereToPaste, replaced }
 
     static func insert(_ text: String) async -> Outcome {
@@ -25,7 +27,9 @@ enum Inserter {
         AXUIElementSetMessagingTimeout(target, 0.25)
         let focus = element(target, kAXFocusedUIElementAttribute)
         guard focus.map(isPassword) != true else { return .passwordField }
-        if let focus, kind(focus) == .notText { return .nowhereToPaste }
+        let what = focus.map(kind)
+        log.info("SayPill Input couldn't type, trying Command V. Focus: \(focus.flatMap { attribute($0, kAXRoleAttribute) as? String } ?? "unknown", privacy: .public)")
+        if what == .notText { return .nowhereToPaste }
         let spaced = focus.map({ needsSpace($0, before: text) }) == true ? " " + text : text
         let loan = ClipboardLoan(spaced, on: .general)
         guard pressCommandV() else { loan.giveBack(); return .nowhereToPaste }

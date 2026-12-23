@@ -283,13 +283,40 @@ struct TypingPermission: View {
     }
 }
 
-/// For people who come from a version before 0.2. Removes the old access with one click, right in the settings.
-struct OldAccess: View {
+/// Access to all apps, which only apps like Spark need. People who come from a version before 0.2 still have it, and can remove it with one click.
+struct ExtendedAccess: View {
     @ObservedObject var controller: DictationController
+    @ObservedObject var settings: Settings
+    @State var open = false
+    init(controller: DictationController, open: Bool = false) { self.controller = controller; settings = controller.settings; _open = State(initialValue: open) }
     var body: some View {
         LabeledContent {
-            Button("Remove", action: controller.giveUpOldAccess)
-        } label: { Text("Old permission from an earlier version"); Text("An earlier version of SayPill needed access to all your apps. This version doesn’t. " + (controller.inputAdded && controller.keysAllowed ? "You can remove it now." : "SayPill still uses it until you’ve allowed everything above.")) }
+            if controller.hasOldAccess { Button("Remove", action: controller.giveUpOldAccess) }
+            else if controller.fullAccess {
+                HStack(spacing: 10) {
+                    Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Button("Turn Off", action: controller.giveUpOldAccess).accessibilityLabel("Turn off extended access")
+                }
+            } else { Button(open ? "Hide" : "Set Up…") { open.toggle() } }
+        } label: {
+            if controller.hasOldAccess {
+                Text("Extended access from an earlier version")
+                Text(controller.inputAdded && controller.keysAllowed ? "SayPill now works without it. Only a few apps, like Spark, still need it. If you don’t use them, you can remove it." : "SayPill still uses it until you’ve allowed everything above.")
+            } else {
+                Text("Extended access (optional)")
+                Text("A few apps, like Spark, don’t let SayPill type. With extended access, SayPill presses ⌘V for you there. You don’t need it for other apps.")
+            }
+        }
+        if open, !controller.fullAccess {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("What this means").font(.callout.weight(.semibold))
+                Text("This permission is much bigger than the others. It allows an app to control your whole Mac, so your Mac shows a strong warning. It has no smaller permission just for pressing ⌘V. SayPill uses it only to paste your text, to notice the dictation key, and to see what kind of field your cursor is in. In browsers, it also checks the window title to recognize emails. None of this is saved or sent.")
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+                Text("Without it, nothing gets lost: SayPill copies your text, and you press ⌘V yourself.").font(.callout).fixedSize(horizontal: false, vertical: true)
+                HStack { Text("How to allow it").font(.callout.weight(.semibold)); Spacer(); Button("Allow…", action: controller.askForExtendedAccess) }.padding(.top, 4)
+                AccessStepList()
+            }.padding(.vertical, 4)
+        }
         if controller.removeByHand {
             Label { Text("Please remove it by hand. In System Settings, open **Privacy & Security**, then **\(AccessSteps.place)**. Select **SayPill** and click **−** below the list.").fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "hand.point.right").foregroundStyle(.orange) }
         }
