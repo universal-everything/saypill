@@ -2,7 +2,7 @@
 
 **Talk. Your Mac types.** Free dictation for your Mac: hold **Fn**, say it, done. No cloud, no account, and your voice never leaves your computer.
 
-**[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or see [saypill.universaleverything.io](https://saypill.universaleverything.io).
+**[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or see [saypill.com](https://saypill.com).
 
 ![A dictated email with SayPill's pill below it](docs/dictation.jpg)
 
