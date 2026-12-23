@@ -38,8 +38,8 @@ header .btn{justify-self:end}
 .go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:34px 0 0}
 .ticks{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:22px 0 0;padding:0;font-size:14.5px;color:var(--soft)}
 .ticks li{display:flex;align-items:center;gap:7px}.ticks li::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--up-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 7.8l2 2 3.8-4.2'/%3E%3C/svg%3E") center/100%;flex:none}
-.hero .ticks{gap:12px 32px;margin-top:32px;font-size:19px;font-weight:600;letter-spacing:-.012em;color:var(--ink)}.hero .ticks li{gap:10px}.hero .ticks li::before{width:24px;height:24px}
-.stage{position:relative;max-width:1100px;margin:clamp(40px,4.6vw,60px) auto 0}
+.hero .ticks{gap:12px 32px;margin-top:48px;font-size:19px;font-weight:600;letter-spacing:-.012em;color:var(--ink)}.hero .ticks li{gap:10px}.hero .ticks li::before{width:24px;height:24px}
+.stage{position:relative;max-width:1100px;margin:clamp(72px,6.6vw,96px) auto 0}
 .stage .float:nth-child(1){width:172px;left:-10px;top:10px}
 .stage .float:nth-child(2){width:158px;right:6px;top:-34px;animation-delay:-3s;animation-duration:8s}
 .stage .float:nth-child(3){width:150px;left:40px;bottom:-6px;animation-delay:-5s;animation-duration:9s}
@@ -163,12 +163,12 @@ header nav{display:none}header{grid-template-columns:1fr auto}
 .bento{grid-template-columns:1fr}.bento .card,.bento .wide{grid-column:auto}
 .bar>div{flex-direction:column;align-items:flex-start}.bar .go{justify-content:flex-start}
 .stage .float{display:none}.stage .float:nth-child(1),.stage .float:nth-child(2){display:block;width:104px;top:-66px;z-index:1}.stage .float:nth-child(1){left:-4px}.stage .float:nth-child(2){right:-4px}
-.stage{margin-top:84px}
+.stage{margin-top:124px}
 .names{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:32px}.sky .sub{max-width:640px}.names li{position:static;translate:none;font-size:15px;padding:9px 15px}
 .cols{grid-template-columns:1fr 1fr}.cols>div:first-child{grid-column:1/-1}
 }
 @media(max-width:560px){
-.hero .ticks{gap:10px 22px;font-size:17px}.hero .ticks li{gap:8px}.hero .ticks li::before{width:21px;height:21px}
+.hero .ticks{margin-top:40px;gap:10px 22px;font-size:17px}.hero .ticks li{gap:8px}.hero .ticks li::before{width:21px;height:21px}
 section{padding-left:16px;padding-right:16px}
 .card{padding:26px 22px;border-radius:28px}.four,.two{grid-template-columns:1fr}.four .card{min-height:0}
 .bar>div{padding:26px 22px;border-radius:28px}.bar .go,.bar .btn{width:100%}
