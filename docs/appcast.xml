@@ -2,21 +2,19 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>SayPill</title>
 <item>
-<title>SayPill 0.2</title>
-<pubDate>Tue, 22 Dec 2026 22:25:16 +0000</pubDate>
-<sparkle:version>5</sparkle:version>
-<sparkle:shortVersionString>0.2</sparkle:shortVersionString>
+<title>SayPill 0.2.3</title>
+<pubDate>Wed, 23 Dec 2026 00:32:41 +0000</pubDate>
+<sparkle:version>8</sparkle:version>
+<sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<description sparkle:format="markdown"><![CDATA[- SayPill no longer needs control over your Mac. It notices Fn with Input Monitoring and types through a small input source, like Apple's own dictation.
-- Setup is shorter: no more warnings to click through.
-- If macOS also uses the Fn key, SayPill tells you which setting to change.
-- Longer dictations are split into short paragraphs in every app, not only in emails.
-- New dictionary: add a name or word once, and SayPill writes it your way even when it hears something that only sounds similar.
-- Numbers you say become digits more often, for example codes, phone numbers and “2 minutes”.
-- The settings are written in plain language.
-- The menu bar menu shows the version.
-- Coming from an older version? SayPill shows you once how to allow the two smaller permissions and remove the old one with a click.]]></description>
-<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="0mZU7NZQfWVgF/CVQMibZtRHVhyYmyFDojd1OARgGAPq4F30uURo4togRuWQ8pv1Q/VSC6E6+5dom8t2hNKRAw==" length="8042265" />
+<description sparkle:format="markdown"><![CDATA[- On macOS 27.0, clicking Allow for typing only opened the Keyboard settings, because of a bug in that version of macOS. SayPill now uses a different permission there and shows you how to turn it on. Updating macOS also helps.
+- New: extended access for apps like Spark that don't let SayPill type. It is optional and off. SayPill explains what it means before you allow it, and then presses ⌘V for you in those apps.
+- You can turn each permission off again right in the settings.
+- Numbers follow the format of your Mac's region, for example 1,234.50 or 1.234,50.
+- The sound wave also moves when your microphone is quiet, for example during a FaceTime call.
+- The old permission from version 0.1 can be removed with one click.
+- New Quit SayPill button in the settings.]]></description>
+<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2.3/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="h+L3DVxEpzA753qP6QBc7LlWcNfeUA71DLi1N3eh8gGurANr/RQhoFnlzR3LKrfZo8JjEhTmrn+7ip4VoNVHBw==" length="8098558" />
 </item>
 </channel>
 </rss>
