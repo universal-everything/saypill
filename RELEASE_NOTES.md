@@ -1,5 +1,1 @@
-- Check for Updates is now at the bottom of the SayPill menu, below the version number.
-- On some Macs, SayPill doesn’t appear in the Input Monitoring list by itself. The setup now shows you how to add it with the + button.
-- If downloading the speech model fails during the setup, you can try again right there.
-- If Hugging Face, where the speech models come from, doesn’t work, SayPill now gets them from its own GitHub page. It also checks that nobody has changed them.
-- SayPill tells you when it needs to be moved to your Applications folder first, so that your Mac remembers what you allow.
+- SayPill has a new home: saypill.com. It now looks for updates there.
