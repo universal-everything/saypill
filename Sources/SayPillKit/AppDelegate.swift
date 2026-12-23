@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
     private let controller = DictationController(settings: Settings())
-    private lazy var updates = Updates(isBusy: { [controller] in controller.phase != .idle })
+    lazy var updates = Updates(isBusy: { [controller] in controller.phase != .idle })
     private var bar: BarPanel?
     private var status: NSStatusItem?
     private var window: NSWindow?
@@ -49,15 +49,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         if controller.settings.history.isEmpty { copyLast.action = nil }
         let items = [copyLast, NSMenuItem(title: "History…", action: #selector(openHistory), keyEquivalent: ""), NSMenuItem(title: "Dictionary…", action: #selector(openDictionary), keyEquivalent: ""), .separator(), NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","), .separator()]
         for item in items { if !item.isSeparatorItem { item.target = self }; menu.addItem(item) }
-        if let title = updates.menuTitle {  // an update that is waiting goes to the top
-            let update = NSMenuItem(title: title, action: #selector(Updates.check), keyEquivalent: "")
-            update.target = updates
-            if updates.waiting != nil { menu.insertItem(update, at: 0); menu.insertItem(.separator(), at: 1) } else { menu.insertItem(update, at: menu.numberOfItems - 1) }
-        }
         menu.addItem(withTitle: "Quit SayPill", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
             menu.addItem(.separator())
             menu.addItem(withTitle: "Version \(version)", action: nil, keyEquivalent: "")  // no action: grey, only to read
+        }
+        if let title = updates.menuTitle {  // at the bottom, below the version; an update that is waiting goes to the top
+            let update = NSMenuItem(title: title, action: #selector(Updates.check), keyEquivalent: "")
+            update.target = updates
+            if updates.waiting != nil { menu.insertItem(update, at: 0); menu.insertItem(.separator(), at: 1) } else { menu.addItem(update) }
         }
     }
 
