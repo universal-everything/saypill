@@ -1,9 +1,7 @@
-- SayPill no longer needs control over your Mac. It notices Fn with Input Monitoring and types through a small input source, like Apple's own dictation.
-- Setup is shorter: no more warnings to click through.
-- If macOS also uses the Fn key, SayPill tells you which setting to change.
-- Longer dictations are split into short paragraphs in every app, not only in emails.
-- New dictionary: add a name or word once, and SayPill writes it your way even when it hears something that only sounds similar.
-- Numbers you say become digits more often, for example codes, phone numbers and “2 minutes”.
-- The settings are written in plain language.
-- The menu bar menu shows the version.
-- Coming from an older version? SayPill shows you once how to allow the two smaller permissions and remove the old one with a click.
+- On macOS 27.0, clicking Allow for typing only opened the Keyboard settings, because of a bug in that version of macOS. SayPill now uses a different permission there and shows you how to turn it on. Updating macOS also helps.
+- New: extended access for apps like Spark that don't let SayPill type. It is optional and off. SayPill explains what it means before you allow it, and then presses ⌘V for you in those apps.
+- You can turn each permission off again right in the settings.
+- Numbers follow the format of your Mac's region, for example 1,234.50 or 1.234,50.
+- The sound wave also moves when your microphone is quiet, for example during a FaceTime call.
+- The old permission from version 0.1 can be removed with one click.
+- New Quit SayPill button in the settings.
