@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 ID="Developer ID Application: Universal Everything GmbH (GF84T788R2)"
 TOOLS=.build/artifacts/sparkle/Sparkle/bin
 [[ -s update-key.pub ]] || { echo "update-key.pub is missing: it holds the public half of the update key." >&2; exit 1; }
-export UPDATE_FEED=https://saypill.universaleverything.io/appcast.xml UPDATE_KEY="$(cat update-key.pub)"
+export UPDATE_FEED=https://saypill.com/appcast.xml UPDATE_KEY="$(cat update-key.pub)"
 rm -rf dist; mkdir -p dist/disk
 OUT=dist/disk SIGN="$ID" SIGN_FLAGS="--options runtime --timestamp" ./build.sh universal
 codesign --verify --strict --deep dist/disk/SayPill.app
