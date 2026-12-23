@@ -19,6 +19,8 @@ public final class DictationController: ObservableObject {
     @Published public internal(set) var phase = Phase.idle
     @Published var downloads: [String: Double] = [:]
     @Published var downloadProblem: String?
+    /// Allow was clicked for the dictation key since SayPill started.
+    @Published var askedForKeys = false
     enum Style: Hashable { case hold, handsFree }
     /// Ways of dictating that have worked since the app started. Setup ticks them off.
     @Published var practiced: Set<Style> = []
@@ -122,7 +124,7 @@ public final class DictationController: ObservableObject {
             return
         }
         let model = settings.model
-        guard model.isInstalled else { hotkey?.reset(); show("Download \(model.name) in Settings"); return }
+        guard model.isInstalled else { hotkey?.reset(); show(missingModelNote); return }
         InputSource.wake()
         let new = Session(model: model, language: settings.language)
         session = new
@@ -240,6 +242,12 @@ public final class DictationController: ObservableObject {
     static let pasteNoteSeconds = 10.0
     func dismissNotice() { phase = .idle }
 
+    /// During the setup, its window has the button for this.
+    var missingModelNote: String {
+        if downloads[settings.model.id] != nil { return "The speech model is still downloading" }
+        return settings.setup == .done ? "Download \(settings.model.name) in Settings" : "The speech model is missing"
+    }
+
     func download(_ model: SpeechModel) {
         guard downloads[model.id] == nil else { return }
         downloads[model.id] = 0
@@ -274,7 +282,7 @@ public final class DictationController: ObservableObject {
         }
     }
     func stopTyping() { InputSource.remove(); refreshPermissions() }
-    func askForKeys() { Permissions.askForKeys(); refreshPermissions() }
+    func askForKeys() { askedForKeys = true; Permissions.askForKeys(); refreshPermissions() }
     func giveUpOldAccess() {
         Task {
             let removed = await Permissions.giveUp("Accessibility", "PostEvent")

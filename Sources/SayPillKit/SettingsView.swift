@@ -53,6 +53,7 @@ public struct SettingsView: View {
                 }
             }
             Section("Permissions") {
+                if MoveToApplications.isNeeded { MoveToApplications() }
                 PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone, stop: controller.stopMicrophone)
                 TypingPermission(controller: controller, canStop: true)
                 if controller.fnClashes { FnHint(controller: controller) }

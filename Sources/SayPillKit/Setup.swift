@@ -143,6 +143,7 @@ public struct SetupView: View {
 
     private var permissions: some View {
         Form {
+            if MoveToApplications.isNeeded { Section { MoveToApplications() } }
             Section {
                 PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
                 TypingPermission(controller: controller)
@@ -173,11 +174,11 @@ public struct SetupView: View {
                         Text("\(Int(progress * 100)) %").monospacedDigit().foregroundStyle(.secondary)
                     } else if settings.model.isInstalled {
                         Label("Ready", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                    } else {
+                    } else if controller.downloadProblem == nil {
                         Button("Download \(settings.model.megabytes) MB") { controller.download(settings.model) }
                     }
                 } label: { Text(settings.model.name); Text(settings.model.note) }
-                if let problem = controller.downloadProblem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                if controller.downloadProblem != nil { MissingModel(controller: controller) }
             } footer: { note(controller.downloads[settings.model.id] != nil ? "You can continue while it downloads." : "You can choose a different speech model later in Settings.") }
             Section {
                 LanguagePicker(settings: settings)
@@ -208,7 +209,7 @@ public struct SetupView: View {
             if let progress = controller.downloads[settings.model.id] {
                 HStack { Text("The speech model is still downloading"); ProgressView(value: progress).frame(width: 130) }.foregroundStyle(.secondary)
             } else if !settings.model.isInstalled {
-                Label("The speech model is missing. Go back to download it.", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                MissingModel(controller: controller)
             }
             task(.hold, "Hold \(settings.trigger.label), talk, then let go")
             task(.handsFree, "Tap \(settings.trigger.label) twice, talk, then tap once to stop")
@@ -226,6 +227,19 @@ public struct SetupView: View {
     }
     private func note(_ text: String) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The speech model isn't there, usually because the download failed. The button starts it right here, on any page.
+struct MissingModel: View {
+    @ObservedObject var controller: DictationController
+    var body: some View {
+        HStack(spacing: 12) {
+            Label { Text(controller.downloadProblem.map { "The download didn’t work. \($0)" } ?? "The speech model is missing.").fixedSize(horizontal: false, vertical: true) }
+                icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
+            Spacer(minLength: 0)
+            Button(controller.downloadProblem == nil ? "Download" : "Try Again") { controller.download(controller.settings.model) }
+        }
     }
 }
 
@@ -273,6 +287,7 @@ struct TypingPermission: View {
     var body: some View {
         if InputSource.isAvailable {
             PermissionRow(name: "Dictation key", why: "Lets SayPill notice when you press \(controller.settings.trigger.label).", how: "Click Allow. In the list that opens, turn on the switch next to SayPill. If your Mac offers to quit and reopen SayPill, accept it.", ok: controller.keysAllowed, ask: controller.askForKeys, stop: canStop ? { controller.stopKeys() } : nil)
+            if controller.askedForKeys, !controller.keysAllowed { MissingInList() }  // most Macs add SayPill by themselves
             PermissionRow(name: "Typing into your apps", why: "Lets SayPill put your words where your cursor is.", how: "Click Allow, then click Allow again when your Mac asks. It warns that the developer could see what you type. It shows this warning for every app of this kind. SayPill never saves or sends what you type.", ok: controller.inputAdded, ask: controller.askToType, stop: canStop ? { controller.stopTyping() } : nil)
             if let problem = controller.inputProblem, !controller.inputAdded { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
             else if controller.askedInVain, !controller.inputAdded { Label("Did your Mac not ask? Some versions of macOS have a bug here. Update macOS in System Settings, under General, then click Allow again.", systemImage: "questionmark.circle").foregroundStyle(.orange) }
@@ -280,6 +295,27 @@ struct TypingPermission: View {
             PermissionRow(name: "Access to all apps", why: "To notice the dictation key and paste into any app.", ok: controller.fullAccess, ask: controller.askForAppsOrOpenSettings, stop: canStop ? { controller.giveUpOldAccess() } : nil)
             AccessSteps(controller: controller)
         }
+    }
+}
+
+/// Some versions of macOS refuse Input Monitoring without a word and leave the app out of the list, seen on a new Mac with 27.2.1. No request adds it there, only the person can.
+struct MissingInList: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("**SayPill isn’t in the list?** Click **+** below the list, then choose **SayPill** in your Applications folder.")
+                .font(.callout).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            AccessPicture(window: .addKey)
+        }.accessibilityElement(children: .combine)
+    }
+}
+
+/// Opened from the download window or the Downloads folder, macOS runs SayPill from a temporary read-only place, and permissions given there don't last.
+struct MoveToApplications: View {
+    static let isNeeded = isTemporary(Bundle.main.bundleURL.path, readOnly: (try? Bundle.main.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly ?? false)
+    static func isTemporary(_ path: String, readOnly: Bool) -> Bool { readOnly || path.contains("/AppTranslocation/") }
+    var body: some View {
+        Label { Text("**Please move SayPill first.** Quit SayPill, drag it into your Applications folder and open it from there. Otherwise your Mac may forget what you allow here.") }
+            icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
     }
 }
 

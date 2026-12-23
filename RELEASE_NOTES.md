@@ -1,7 +1,4 @@
-- On macOS 27.0, clicking Allow for typing only opened the Keyboard settings, because of a bug in that version of macOS. SayPill now uses a different permission there and shows you how to turn it on. Updating macOS also helps.
-- New: extended access for apps like Spark that don't let SayPill type. It is optional and off. SayPill explains what it means before you allow it, and then presses ⌘V for you in those apps.
-- You can turn each permission off again right in the settings.
-- Numbers follow the format of your Mac's region, for example 1,234.50 or 1.234,50.
-- The sound wave also moves when your microphone is quiet, for example during a FaceTime call.
-- The old permission from version 0.1 can be removed with one click.
-- New Quit SayPill button in the settings.
+- On some Macs, SayPill doesn’t appear in the Input Monitoring list by itself. The setup now shows you how to add it with the + button.
+- If downloading the speech model fails during the setup, you can try again right there.
+- If Hugging Face, where the speech models come from, doesn’t work, SayPill now gets them from its own GitHub page. It also checks that nobody has changed them.
+- SayPill tells you when it needs to be moved to your Applications folder first, so that your Mac remembers what you allow.

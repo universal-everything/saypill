@@ -4,13 +4,14 @@ import SwiftUI
 /// Small drawings of the macOS windows someone meets while giving access. What to click has a green ring.
 /// Drawn rather than photographed: a real capture shows the person's photos and apps.
 struct AccessPicture: View {
-    enum Window: CaseIterable { case addApp, choose, warning }
+    enum Window: CaseIterable { case addKey, addApp, choose, warning }
     let window: Window
     static let width: CGFloat = 252
 
     var body: some View {
         Group {
             switch window {
+            case .addKey: addKey
             case .addApp: addApp
             case .choose: choose
             case .warning: warning
@@ -21,6 +22,25 @@ struct AccessPicture: View {
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.primary.opacity(0.18), lineWidth: 1))
         .accessibilityHidden(true)  // the step beside it says the same in words
+    }
+
+    /// The end of the list, with the + below it.
+    private var addKey: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                RoundedRectangle(cornerRadius: 4).fill(.primary.opacity(0.14)).frame(width: 14, height: 14)
+                line(80)
+                Spacer()
+                Capsule().fill(.primary.opacity(0.14)).frame(width: 20, height: 11)
+            }
+            Divider()
+            HStack(spacing: 7) {
+                Image(systemName: "plus").font(.system(size: 11, weight: .medium)).frame(width: 20, height: 18).modifier(ClickHere())
+                Divider().frame(height: 14)
+                Image(systemName: "minus").font(.system(size: 11)).foregroundStyle(.tertiary)
+                Spacer()
+            }
+        }.padding(9)
     }
 
     private var addApp: some View {

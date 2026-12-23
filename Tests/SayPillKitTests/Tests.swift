@@ -390,6 +390,19 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(asks(14, 0) && asks(15, 0) && asks(26, 0) && asks(27, 1) && asks(27, 3, 1) && asks(28, 0))
     }
     /// The setup is only for new people. Everyone else finds the old permission in the settings.
+    @Test func modelFilesAreComplete() {
+        for model in SpeechModel.all {
+            #expect(!model.contents.isEmpty && Set(model.contents.map { ModelDownloader.assetName(model.id, $0.path) }).count == model.contents.count)
+            #expect(model.contents.allSatisfy { $0.sha256.count == 64 && $0.size > 0 && !$0.path.split(separator: "/").contains("..") })
+            #expect(Int((Double(model.contents.reduce(0) { $0 + $1.size }) / 1_000_000).rounded()) == model.megabytes, "\(model.name)")
+        }
+    }
+    @Test func noticesATemporaryPlace() {
+        #expect(!MoveToApplications.isTemporary("/Applications/SayPill.app", readOnly: false))
+        #expect(!MoveToApplications.isTemporary("/Volumes/Extern/Applications/SayPill.app", readOnly: false))
+        #expect(MoveToApplications.isTemporary("/Volumes/SayPill/SayPill.app", readOnly: true))
+        #expect(MoveToApplications.isTemporary("/private/var/folders/x/T/AppTranslocation/1-2/d/SayPill.app", readOnly: false))
+    }
     @MainActor @Test func showsTheSetupOnlyToNewPeople() throws {
         #expect(AppDelegate.stateAtLaunch(.new, ready: false) == .new && AppDelegate.stateAtLaunch(.new, ready: true) == .done)
         #expect(AppDelegate.stateAtLaunch(.started, ready: true) == .started && AppDelegate.stateAtLaunch(.done, ready: false) == .done)

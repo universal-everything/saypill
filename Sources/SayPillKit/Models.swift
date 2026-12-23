@@ -17,7 +17,10 @@ public protocol SpeechEngine: Sendable {
 /// To add a model, add an entry to `all`. If FluidAudio already runs it, that is usually the only change.
 public struct SpeechModel: Identifiable, Sendable {
     public let id: String, name: String, note: String
-    let repo: String, subfolder: String, files: [String]
+    /// Where the model comes from on Hugging Face, and the exact version of it.
+    let repo: String, revision: String, subfolder: String
+    /// Every file with its size and fingerprint, see ModelFiles.swift.
+    let contents: [ModelFile]
     public let megabytes: Int
     /// Named in Settings, as the licences ask for.
     var credit = ""
@@ -26,15 +29,12 @@ public struct SpeechModel: Identifiable, Sendable {
 
     public static let all: [SpeechModel] = [
         SpeechModel(id: "nano", name: "Cohere Transcribe 2.0 Nano", note: "Best for most people. It leaves out “um” and “uh”, and understands 14 languages.",
-                    repo: "FluidInference/cohere-transcribe-2.0-nano-coreml", subfolder: "q8/",
-                    files: ["cohere_encoder_v3.mlmodelc", "cohere_decoder_cache_external_v5_int8.mlmodelc", "cohere_cross_kv.mlmodelc", "vocab.json"],
-                    megabytes: 455, credit: "By Cohere, Apache 2.0. Core ML version by FluidInference.",
+                    repo: "FluidInference/cohere-transcribe-2.0-nano-coreml", revision: "e7abe35295a4d6e7cea3d8c81655f7223f10b31f", subfolder: "q8/", contents: ModelFile.nano,
+                    megabytes: 454, credit: "By Cohere, Apache 2.0. Core ML version by FluidInference.",
                     languages: sorted([.en, .de, .fr, .es, .it, .pt, .nl, .pl, .el, .ar, .ja, .zh, .vi, .ko]), load: { try await NanoEngine(folder: $0) }),
         SpeechModel(id: "parakeet-ultra-coreml", name: "Parakeet Ultra", note: "This one is faster and understands 25 languages, but it’s a bigger download.",
-                    repo: "FluidInference/parakeet-ultra-coreml", subfolder: "",
-                    files: ["Encoder.mlmodelc", "Decoder.mlmodelc", "JointDecisionv3.mlmodelc", "Preprocessor.mlmodelc",
-                            "parakeet_vocab.json", "parakeet_v3_vocab.json", "config.json"],
-                    megabytes: 631, credit: "By Moondream, based on NVIDIA Parakeet, CC BY 4.0. Core ML version by FluidInference.",
+                    repo: "FluidInference/parakeet-ultra-coreml", revision: "95eaa59a39d4394f047a4dc5cce480388a60d1b6", subfolder: "", contents: ModelFile.parakeetUltra,
+                    megabytes: 632, credit: "By Moondream, based on NVIDIA Parakeet, CC BY 4.0. Core ML version by FluidInference.",
                     languages: sorted([.en, .de, .fr, .es, .it, .pt, .nl, .pl, .el, .bg, .hr, .cs, .da, .et, .fi, .hu, .lv, .lt, .mt, .ro, .ru, .sk, .sl, .sv, .uk]), load: { try await ParakeetEngine(folder: $0) }),
     ]
     private static func sorted(_ list: [SpokenLanguage]) -> [SpokenLanguage] { list.sorted { $0.label < $1.label } }
@@ -42,6 +42,7 @@ public struct SpeechModel: Identifiable, Sendable {
 
     public static var root: URL { AppFolder.url.appendingPathComponent("Models", isDirectory: true) }
     public var folder: URL { Self.root.appendingPathComponent(id, isDirectory: true) }
+    var files: Set<String> { Set(contents.map { String($0.path.prefix { $0 != "/" }) }) }
     public var isInstalled: Bool { files.allSatisfy { FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) } }
 }
 
@@ -131,53 +132,66 @@ public actor EngineHost {
     }
 }
 
-/// Downloads a model from Hugging Face and checks every file before using it.
+/// One file of a speech model. The fingerprint (SHA-256) is part of SayPill, so a file that was changed anywhere on the way is refused.
+struct ModelFile: Sendable { let path: String, size: Int64, sha256: String }
+
+/// Downloads a model from Hugging Face, or from SayPill's own copy on GitHub if that doesn't work, and checks every file before using it.
+/// Hugging Face comes first because it was about six times faster (December 2026).
 public enum ModelDownloader {
     struct Failure: LocalizedError { let errorDescription: String? }
-    private struct Entry: Decodable { struct LFS: Decodable { let oid: String }; let type: String, path: String, size: Int64, lfs: LFS? }
+    typealias Source = @Sendable (SpeechModel, ModelFile) -> URL
 
-    public static func download(_ model: SpeechModel, progress: @escaping @Sendable (Double) -> Void) async throws {
-        let base = "https://huggingface.co"
-        let (json, response) = try await URLSession.shared.data(from: URL(string: "\(base)/api/models/\(model.repo)/tree/main?recursive=true")!)
-        try check(response, "file list")
-        let wanted = try JSONDecoder().decode([Entry].self, from: json).filter { e in
-            e.type == "file" && model.files.contains { e.path == model.subfolder + $0 || e.path.hasPrefix(model.subfolder + $0 + "/") }
-        }
-        guard !wanted.isEmpty else { throw Failure(errorDescription: "The model files have moved") }
+    /// A release with only the models. Its files can't be changed later; a new model needs a new release.
+    static let gitHub: Source = { model, file in
+        URL(string: "https://github.com/universal-everything/saypill/releases/download/models-1/\(assetName(model.id, file.path))")!
+    }
+    static let huggingFace: Source = { model, file in
+        URL(string: "https://huggingface.co/\(model.repo)/resolve/\(model.revision)/\(model.subfolder)\(file.path)")!
+    }
+    /// Files in a release have no folders.
+    static func assetName(_ id: String, _ path: String) -> String { "\(id)--" + path.replacingOccurrences(of: "/", with: "--") }
+
+    static func download(_ model: SpeechModel, from sources: [Source] = [huggingFace, gitHub], progress: @escaping @Sendable (Double) -> Void) async throws {
         let fm = FileManager.default, temp = SpeechModel.root.appendingPathComponent(".\(model.id)-download", isDirectory: true)
         try? fm.removeItem(at: temp)
         defer { try? fm.removeItem(at: temp) }
-        let total = Double(max(wanted.reduce(0) { $0 + $1.size }, 1))
-        var done: Int64 = 0
-        for entry in wanted {
-            let relative = String(entry.path.dropFirst(model.subfolder.count))
-            guard !relative.split(separator: "/").contains("..") else { throw Failure(errorDescription: "Unexpected file name") }
-            let target = temp.appendingPathComponent(relative)
+        let total = Double(max(model.contents.reduce(0) { $0 + $1.size }, 1))
+        var done: Int64 = 0, sources = sources
+        for file in model.contents {
+            let target = temp.appendingPathComponent(file.path), before = done
             try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let before = done
-            let watcher = Watcher { progress((Double(before) + $0 * Double(entry.size)) / total) }
-            let (file, response) = try await URLSession.shared.download(from: URL(string: "\(base)/\(model.repo)/resolve/main/\(entry.path)")!, delegate: watcher)
-            try check(response, relative)
-            try fm.moveItem(at: file, to: target)
-            try verify(target, entry)
-            done += entry.size
+            while true {
+                do {
+                    try await fetch(sources[0](model, file), to: target, file) { progress((Double(before) + $0 * Double(file.size)) / total) }
+                    break
+                } catch {
+                    guard sources.count > 1, !Task.isCancelled else { throw error }
+                    sources.removeFirst()  // the next one also gets the remaining files
+                }
+            }
+            done += file.size
         }
         try? fm.removeItem(at: model.folder)
         try fm.moveItem(at: temp, to: model.folder)
     }
 
-    private static func check(_ response: URLResponse, _ what: String) throws {
+    private static func fetch(_ url: URL, to target: URL, _ file: ModelFile, report: @escaping @Sendable (Double) -> Void) async throws {
+        let watcher = Watcher(report: report)
+        let (temporary, response) = try await URLSession.shared.download(from: url, delegate: watcher)
+        defer { try? FileManager.default.removeItem(at: temporary) }
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard code == 200 else { throw Failure(errorDescription: "Download failed (\(what), code \(code))") }
+        guard code == 200 else { throw Failure(errorDescription: "The server answered with code \(code).") }
+        try verify(temporary, file)
+        try FileManager.default.moveItem(at: temporary, to: target)
     }
 
-    private static func verify(_ url: URL, _ entry: Entry) throws {
+    private static func verify(_ url: URL, _ file: ModelFile) throws {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         var hash = SHA256(), size: Int64 = 0
         while let chunk = try handle.read(upToCount: 4 << 20), !chunk.isEmpty { hash.update(data: chunk); size += Int64(chunk.count) }
         let hex = hash.finalize().map { String(format: "%02x", $0) }.joined()
-        guard size == entry.size, entry.lfs == nil || entry.lfs!.oid == hex else { throw Failure(errorDescription: "A downloaded file is damaged") }
+        guard size == file.size, hex == file.sha256 else { throw Failure(errorDescription: "A downloaded file is damaged.") }
     }
 
     private final class Watcher: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
