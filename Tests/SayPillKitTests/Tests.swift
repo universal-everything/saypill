@@ -423,6 +423,13 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(Updates(info: nil).menuTitle == nil)
         #expect(Updates(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"], start: false).menuTitle == "Check for Updates…")
     }
+    @Test func menuEndsWithTheCheck() {
+        let app = AppDelegate(), menu = NSMenu()
+        app.updates = Updates(info: ["SUFeedURL": "x", "SUPublicEDKey": "x"], start: false)
+        app.menuNeedsUpdate(menu)
+        #expect(menu.items.last?.title == "Check for Updates…" && menu.items.last?.action != nil)
+        #expect(menu.items.filter { $0.title.contains("Update") }.count == 1 && menu.items.contains { $0.title == "Quit SayPill" })
+    }
     @Test func dictationIsNotInterrupted() {
         #expect(!Updates(info: nil, isBusy: { true }).standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: true))
         #expect(Updates(info: nil, isBusy: { false }).standardUserDriverShouldHandleShowingScheduledUpdate(.empty(), andInImmediateFocus: false))
