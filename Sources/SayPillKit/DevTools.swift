@@ -84,7 +84,7 @@ public enum DevTools {
 
     /// Shows which numbers become digits, in a text file with one dictation per line or in spoken clips.
     public static func numbers(_ source: URL, model id: String) async throws {
-        func show(_ text: String) { let t = Date(), out = Numbers.apply(to: text); print(String(format: "text (%.0f ms)\n   %@\n   %@", Date().timeIntervalSince(t) * 1000, text, out == text ? "unchanged" : out)) }
+        func show(_ text: String) { let t = Date(), out = Numbers.apply(to: text, locale: .current); print(String(format: "text (%.0f ms)\n   %@\n   %@", Date().timeIntervalSince(t) * 1000, text, out == text ? "unchanged" : out)) }
         if source.pathExtension == "txt" { for line in try String(contentsOf: source, encoding: .utf8).split(separator: "\n") { show(String(line)) }; return }
         let host = EngineHost(), model = SpeechModel.with(id: id)
         for file in try FileManager.default.contentsOfDirectory(at: source, includingPropertiesForKeys: nil).filter({ $0.pathExtension == "wav" }).sorted(by: { $0.path < $1.path }) {

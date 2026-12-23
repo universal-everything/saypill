@@ -127,6 +127,22 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
                       "Gib acht, das ist hundert Mal besser. Tausend Dank!", "A thousand thanks, a hundred times.", "It costs one or two hundred.", "It is the twenty first of May.", "A double one, please.", "The elf found null values.", "At one point two people left.", "It is 5 and 1984 already.", ""])
     func ordinaryWordsStay(_ text: String) { #expect(Numbers.apply(to: text) == text) }
 
+    /// The language decides how the model writes a number, the region how it should look.
+    @Test(arguments: [
+        ("en_US@rg=dezzzz", "The invoice is 1,234.50 euros and we had 12,300 visitors in 2026.", "The invoice is 1.234,50 euros and we had 12.300 visitors in 2026."),
+        ("en_DE", "It costs three thousand five hundred euros, about 3.5% more.", "It costs 3.500 euros, about 3,5% more."), ("de_DE", "It was three million five hundred thousand.", "It was 3.500.000."),
+        ("de_DE", "The average was 4.5 and it cost $15000 in total.", "The average was 4,5 and it cost $15.000 in total."), ("de_DE", "Five percent of twelve is zero point six.", "5% of 12 is 0,6."),
+        ("en_US", "Das kostet 1.500,75 Euro, und es waren 12.300 Leute da.", "Das kostet 1,500.75 Euro, und es waren 12,300 Leute da."), ("de_CH", "Das kostet 1.500,75 Franken, ganz sicher.", "Das kostet 1'500.75 Franken, ganz sicher."),
+        ("en_US", "The invoice is 1,234.50 dollars for 12,300 visitors.", "The invoice is 1,234.50 dollars for 12,300 visitors."),
+    ]) func numbersFollowTheRegion(_ region: String, _ said: String, _ written: String) { #expect(Numbers.apply(to: said, locale: Locale(identifier: region)) == written) }
+
+    /// Versions, dates, times, addresses, years, postcodes and phone numbers are not amounts.
+    @Test(arguments: ["Please install macOS 27.3 and version 0.2 today.", "We released SayPill 0.2.1 on 24.12.2026 at 10.30.", "The server is 192.168.100.200 on port 8080.", "She was born in 1984 and lives in 10317 Berlin.",
+                      "Das Treffen ist am 24.12.2026 um 10:30 Uhr in 10317 Berlin.", "My number is 017623456789, call me at 2:30.", "I like Claude Opus 5.5 and Python 3.12 best.", "It works with versions 1.5, 1.6 and 2.0 of the app.", "Please run curl --max-time 2.5 for me today."])
+    func otherNumbersKeepTheirFormat(_ text: String) {
+        for region in ["de_DE", "en_US", "de_CH"] { #expect(Numbers.apply(to: text, locale: Locale(identifier: region)) == text) }
+    }
+
     @Test func numbersInTheDictionaryStay() {
         #expect(Numbers.apply(to: "We met at Studio Fifty Four with twenty people.", keep: ["Studio Fifty Four"]) == "We met at Studio Fifty Four with 20 people.")
     }

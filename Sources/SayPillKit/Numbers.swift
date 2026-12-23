@@ -4,7 +4,8 @@ import NaturalLanguage
 /// The speech models write most numbers as digits, but not all: codes, phone numbers and short dictations often stay words.
 /// This finishes the job for English and German. One to nine stay words in a sentence ("two dogs") unless a unit follows ("2 minutes").
 enum Numbers {
-    static func apply(to text: String, keep: [String] = []) -> String {
+    /// With a locale, all numbers also get the format of that region.
+    static func apply(to text: String, keep: [String] = [], locale: Locale? = nil) -> String {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
         let language = recognizer.dominantLanguage, words = tokens(text)
@@ -17,7 +18,16 @@ enum Numbers {
             let range = words[change.range.lowerBound].range.lowerBound..<words[change.range.upperBound].range.upperBound
             if !kept.contains(where: { $0.overlaps(range) }) { out.replaceSubrange(range, with: change.text) }
         }
-        return out
+        guard let locale else { return out }
+        // Other languages keep the format the speech model chose.
+        guard let language = language == .english || language == .german ? language : words.count > 6 ? nil : guess(text) else { return out }
+        return RegionNumbers.apply(to: out, from: language == .german ? .german : .english, locale: locale, skip: keep.filter { !$0.isEmpty }.flatMap { out.ranges(of: $0, options: .caseInsensitive) })
+    }
+    private static func guess(_ text: String) -> NLLanguage? {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.english, .german]
+        recognizer.processString(text)
+        return recognizer.dominantLanguage
     }
 
     struct Token { let word: String, range: Range<String.Index>, gap: String }

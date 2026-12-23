@@ -239,7 +239,13 @@ struct AccessSteps: View {
                     Step(text: "Click **Override System Protections** on the left, not the coloured button.", picture: .choose),
                     Step(text: "Click **OK** on every row, scrolling down to see them all. Then click **Allow System & App Protection Override** at the bottom left and confirm.", picture: .warning)]
         }
-        return [Step(text: "Click **Allow…** above."), Step(text: "In System Settings, switch on SayPill under **Accessibility**.")]
+        return [Step(text: "Click **Allow…** above."), Step(text: "In System Settings, switch on SayPill under **\(place)**.")]
+    }
+    /// What macOS calls the page. It got a new name twice.
+    static var place: String {
+        if #available(macOS 27.3, *) { return "System & App Protection Override" }
+        if #available(macOS 27, *) { return "Device Control and Data Access" }
+        return "Accessibility"
     }
     var body: some View { if !controller.fullAccess { AccessStepList() } }
 }
@@ -280,13 +286,12 @@ struct TypingPermission: View {
 /// For people who come from a version before 0.2. Removes the old access with one click, right in the settings.
 struct OldAccess: View {
     @ObservedObject var controller: DictationController
-    private var place: String { if #available(macOS 27.3, *) { return "System & App Protection Override" } else { return "Accessibility" } }
     var body: some View {
         LabeledContent {
             Button("Remove", action: controller.giveUpOldAccess)
         } label: { Text("Old permission from an earlier version"); Text("An earlier version of SayPill needed access to all your apps. This version doesn’t. " + (controller.inputAdded && controller.keysAllowed ? "You can remove it now." : "SayPill still uses it until you’ve allowed everything above.")) }
         if controller.removeByHand {
-            Label { Text("Please remove it by hand. In System Settings, open **Privacy & Security**, then **\(place)**. Select **SayPill** and click **−** below the list.").fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "hand.point.right").foregroundStyle(.orange) }
+            Label { Text("Please remove it by hand. In System Settings, open **Privacy & Security**, then **\(AccessSteps.place)**. Select **SayPill** and click **−** below the list.").fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "hand.point.right").foregroundStyle(.orange) }
         }
     }
 }

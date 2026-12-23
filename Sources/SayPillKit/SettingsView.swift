@@ -32,7 +32,14 @@ public struct SettingsView: View {
             case .privacy: PrivacyView()
             case .about: AboutView()
             }
-        }.frame(width: 560, height: 560)
+            Divider()
+            // Closing the window doesn't quit SayPill, and not everyone looks for its icon in the menu bar.
+            HStack {
+                Text("SayPill keeps running when you close this window.").font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Button("Quit SayPill") { NSApp.terminate(nil) }
+            }.padding(.horizontal, 20).padding(.vertical, 12)
+        }.frame(width: 560, height: 610)
         .onAppear { controller.watching = true; controller.refreshPermissions() }
         .onDisappear { controller.watching = false }
     }

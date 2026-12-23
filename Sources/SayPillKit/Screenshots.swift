@@ -53,7 +53,7 @@ public enum Screenshots {
 
         for page in [SettingsView.Page.general, .models, .dictionary, .privacy] {
             let c = DictationController(settings: settings)
-            let shot = window("SayPill", size: CGSize(width: 560, height: 560), before: { c.micAllowed = true; c.keysAllowed = true; c.inputAdded = true; c.fullAccess = false; c.fnUse = .nothing }) { SettingsView(controller: c, page: page) }
+            let shot = window("SayPill", size: CGSize(width: 560, height: 610), before: { c.micAllowed = true; c.keysAllowed = true; c.inputAdded = true; c.fullAccess = false; c.fnUse = .nothing }) { SettingsView(controller: c, page: page) }
             try save(backdrop { picture(shot) }, folder.appendingPathComponent("settings-\(page.rawValue.lowercased()).png"))
         }
     }

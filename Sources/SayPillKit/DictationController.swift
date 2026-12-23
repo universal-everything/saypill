@@ -172,7 +172,7 @@ public final class DictationController: ObservableObject {
             if let rest = done.recorder.take({ $0.count }) { enqueue(rest, in: done) }
             do {
                 let raw = try await done.text.value
-                let fixed = TextRules.apply(settings.corrections, to: Numbers.apply(to: raw, keep: settings.dictionary + settings.corrections.map(\.heard)))
+                let fixed = TextRules.apply(settings.corrections, to: Numbers.apply(to: raw, keep: settings.dictionary + settings.corrections.map(\.heard), locale: .current))
                 let text = await laidOut(settings.dictionary.isEmpty ? fixed : WordList.apply(settings.dictionary, to: fixed, judge: WordList.spelling(for: fixed)))
                 if phase == .working { phase = .idle }
                 if !text.isEmpty { practiced.insert(done.style) }
