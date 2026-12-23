@@ -17,7 +17,7 @@ struct PrivacyView: View {
             }
             Section("What SayPill looks at") {
                 fact("keyboard", "Your keyboard", "SayPill notices when you press the dictation key. While you dictate, it also notices other keys, so that you can cancel with Esc. It never saves what you type.")
-                fact("text.cursor", "Where your text goes", "SayPill checks which app you’re using, so that the text fits: emails get a greeting line, and Terminal gets no line breaks. It also checks the character before your cursor, to know whether a space is missing. It never saves any of this." + (Permissions.allApps ? " Because it still has access to all your apps, it also checks what kind of text field you’re in and the window title in your browser." : ""))
+                fact("text.cursor", "Where your text goes", "SayPill checks which app you’re using, so that the text fits: emails get a greeting line, and Terminal gets no line breaks. It also checks the character before your cursor, to know whether a space is missing. It never saves any of this." + (Permissions.allApps ? " Because you allowed extended access, it also checks what kind of text field you’re in and the window title in your browser." : ""))
                 fact("text.alignleft", "Paragraphs", "On macOS 26 or later, Apple’s AI can help split long dictations into paragraphs. That also happens on this Mac.")
             }
             Section("What SayPill saves") {

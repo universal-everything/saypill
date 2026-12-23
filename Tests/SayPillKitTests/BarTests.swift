@@ -143,6 +143,13 @@ import Testing
         for db in [-57, -59, -56] as [Float] { _ = scale.level(decibels: db) }
         #expect(scale.level(decibels: -46) > 0.1)
     }
+    /// A call can turn the microphone far down for other apps.
+    @Test func aQuietMicrophoneFillsTheBarToo() {
+        var scale = LevelScale(), highest: Float = 0
+        for i in 0..<150 { let v = scale.level(decibels: i % 6 == 0 ? -72 : -58); if i > 100 { highest = max(highest, v) } }
+        #expect(highest > 0.6, "highest \(highest)")
+        for db in [-73, -72, -74, -71] as [Float] { #expect(scale.level(decibels: db) < 0.1, "pauses stay flat") }
+    }
     @Test func adaptsToANoisyRoom() {
         var scale = LevelScale()
         for _ in 0..<50 { _ = scale.level(decibels: -44) }

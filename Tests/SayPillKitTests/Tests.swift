@@ -127,6 +127,22 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
                       "Gib acht, das ist hundert Mal besser. Tausend Dank!", "A thousand thanks, a hundred times.", "It costs one or two hundred.", "It is the twenty first of May.", "A double one, please.", "The elf found null values.", "At one point two people left.", "It is 5 and 1984 already.", ""])
     func ordinaryWordsStay(_ text: String) { #expect(Numbers.apply(to: text) == text) }
 
+    /// The language decides how the model writes a number, the region how it should look.
+    @Test(arguments: [
+        ("en_US@rg=dezzzz", "The invoice is 1,234.50 euros and we had 12,300 visitors in 2026.", "The invoice is 1.234,50 euros and we had 12.300 visitors in 2026."),
+        ("en_DE", "It costs three thousand five hundred euros, about 3.5% more.", "It costs 3.500 euros, about 3,5% more."), ("de_DE", "It was three million five hundred thousand.", "It was 3.500.000."),
+        ("de_DE", "The average was 4.5 and it cost $15000 in total.", "The average was 4,5 and it cost $15.000 in total."), ("de_DE", "Five percent of twelve is zero point six.", "5% of 12 is 0,6."),
+        ("en_US", "Das kostet 1.500,75 Euro, und es waren 12.300 Leute da.", "Das kostet 1,500.75 Euro, und es waren 12,300 Leute da."), ("de_CH", "Das kostet 1.500,75 Franken, ganz sicher.", "Das kostet 1'500.75 Franken, ganz sicher."),
+        ("en_US", "The invoice is 1,234.50 dollars for 12,300 visitors.", "The invoice is 1,234.50 dollars for 12,300 visitors."),
+    ]) func numbersFollowTheRegion(_ region: String, _ said: String, _ written: String) { #expect(Numbers.apply(to: said, locale: Locale(identifier: region)) == written) }
+
+    /// Versions, dates, times, addresses, years, postcodes and phone numbers are not amounts.
+    @Test(arguments: ["Please install macOS 27.3 and version 0.2 today.", "We released SayPill 0.2.1 on 24.12.2026 at 10.30.", "The server is 192.168.100.200 on port 8080.", "She was born in 1984 and lives in 10317 Berlin.",
+                      "Das Treffen ist am 24.12.2026 um 10:30 Uhr in 10317 Berlin.", "My number is 017623456789, call me at 2:30.", "I like Claude Opus 5.5 and Python 3.12 best.", "It works with versions 1.5, 1.6 and 2.0 of the app.", "Please run curl --max-time 2.5 for me today."])
+    func otherNumbersKeepTheirFormat(_ text: String) {
+        for region in ["de_DE", "en_US", "de_CH"] { #expect(Numbers.apply(to: text, locale: Locale(identifier: region)) == text) }
+    }
+
     @Test func numbersInTheDictionaryStay() {
         #expect(Numbers.apply(to: "We met at Studio Fifty Four with twenty people.", keep: ["Studio Fifty Four"]) == "We met at Studio Fifty Four with 20 people.")
     }
@@ -210,10 +226,16 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, interleaved: false, channelLayout: layout)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2)!
         buffer.frameLength = 2
-        for c in 0..<3 { for i in 0..<2 { buffer.floatChannelData![c][i] = Float(c) * 0.3 } }
+        for c in 0..<3 { for i in 0..<2 { buffer.floatChannelData![c][i] = Float(c + 1) * 0.3 } }
         let mono = AudioRecorder.mono(buffer)!
-        #expect(abs(mono.floatChannelData![0][1] - 0.3) < 0.0001)
+        #expect(abs(mono.floatChannelData![0][1] - 0.6) < 0.0001)
         #expect(mono.format.channelCount == 1)
+        for i in 0..<2 { buffer.floatChannelData![0][i] = 0; buffer.floatChannelData![1][i] = 0.001 }  // during a call
+        let call = AudioRecorder.mono(buffer)!  // kept: its memory goes away with it
+        #expect(abs(call.floatChannelData![0][1] - 0.9) < 0.0001, "silent channels don't make the voice quieter")
+        for c in 0..<3 { for i in 0..<2 { buffer.floatChannelData![c][i] = 0 } }
+        let silence = AudioRecorder.mono(buffer)!
+        #expect(silence.floatChannelData![0][0] == 0)
     }
 }
 
@@ -265,16 +287,6 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(!can(.permissions, false, true, false) && can(.permissions, true, false, false))
         #expect(!can(.model, true, false, false) && can(.model, true, false, true) && can(.model, true, true, false))
         #expect(can(.microphone, true, false, true) && can(.practice, true, true, false))
-    }
-    @Test func switchIsDoneOnlyWithoutOldAccess() throws {
-        try fresh { settings, _, _ in
-            let c = DictationController(settings: settings); var finished = false
-            c.micAllowed = true; c.inputAdded = false; c.keysAllowed = false; c.fullAccess = true
-            let setup = SetupModel(controller: c, switching: true) { finished = true }
-            #expect(setup.step == .permissions && c.allAllowed)
-            c.inputAdded = true; c.keysAllowed = true; setup.next(); #expect(!finished)
-            c.fullAccess = false; setup.next(); #expect(finished)
-        }
     }
     @Test func walksThroughAndFinishes() throws {
         try fresh { settings, _, _ in
@@ -361,16 +373,29 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["other"])
         InputSource.forgetSavedList(in: folder.appendingPathComponent("missing")); InputSource.forgetSavedList(in: nil)
     }
-    /// Only people who gave an older version access to all apps are asked to switch, and only once.
-    @MainActor @Test func switchesOnlyOldUsers() {
-        func next(_ s: Settings.SetupState, ready: Bool = true, old: Bool = false, kept: Bool = false, switched: Bool = false) -> Settings.SetupState {
-            AppDelegate.stateAtLaunch(s, ready: ready, hasOldAccess: old, kept: kept, hasSwitched: switched)
-        }
-        #expect(next(.new, ready: false) == .new && next(.started, ready: false) == .started && next(.done) == .done, "new people never see it")
-        #expect(next(.done, old: true) == .switching && next(.new, old: true) == .switching)
-        #expect(next(.done, old: true, kept: true) == .done, "not again after closing it")
-        #expect(next(.switching, ready: false) == .switching, "macOS restarts SayPill halfway")
-        #expect(next(.switching, switched: true) == .done)
+    /// Waits until the old one is gone, and passes the path on as it is.
+    @Test func startsAgainOnlyAfterQuitting() throws {
+        let old = Process(); old.executableURL = URL(fileURLWithPath: "/bin/sleep"); old.arguments = ["0.6"]; try old.run()
+        var arguments = startAgainArguments(process: old.processIdentifier, app: URL(fileURLWithPath: "/My \"Apps\"/Say Pill.app"))
+        arguments[1] = arguments[1].replacingOccurrences(of: "/usr/bin/open", with: "/bin/echo")
+        let helper = Process(), pipe = Pipe(), began = Date(); helper.executableURL = URL(fileURLWithPath: "/bin/sh"); helper.arguments = arguments; helper.standardOutput = pipe
+        try helper.run(); old.waitUntilExit(); helper.waitUntilExit()
+        #expect(String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self) == "/My \"Apps\"/Say Pill.app\n")
+        #expect(Date().timeIntervalSince(began) > 0.5)
+    }
+    /// macOS 27.0 has a bug: it never asks. See InputSource.macOSAsks.
+    @Test func avoidsTheMacOSVersionThatNeverAsks() {
+        func asks(_ a: Int, _ b: Int, _ c: Int = 0) -> Bool { InputSource.macOSAsks(.init(majorVersion: a, minorVersion: b, patchVersion: c)) }
+        #expect(!asks(27, 0) && !asks(27, 0, 1))
+        #expect(asks(14, 0) && asks(15, 0) && asks(26, 0) && asks(27, 1) && asks(27, 3, 1) && asks(28, 0))
+    }
+    /// The setup is only for new people. Everyone else finds the old permission in the settings.
+    @MainActor @Test func showsTheSetupOnlyToNewPeople() throws {
+        #expect(AppDelegate.stateAtLaunch(.new, ready: false) == .new && AppDelegate.stateAtLaunch(.new, ready: true) == .done)
+        #expect(AppDelegate.stateAtLaunch(.started, ready: true) == .started && AppDelegate.stateAtLaunch(.done, ready: false) == .done)
+        let store = UserDefaults(suiteName: "saypill-tests-setup")!; defer { store.removePersistentDomain(forName: "saypill-tests-setup") }
+        store.set("switching", forKey: "setup")  // left over from 0.2
+        #expect(Settings(store: store, folder: FileManager.default.temporaryDirectory).setup == .done)
     }
     @Test func strangersCannotUseTheLink() throws {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("link-\(getpid()).sock").path

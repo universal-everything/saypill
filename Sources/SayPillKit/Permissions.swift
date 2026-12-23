@@ -16,16 +16,19 @@ enum Permissions {
         if !firstTime { openSystemSettings("com.apple.preference.security?Privacy_ListenEvent") }
     }
 
-    /// Takes away SayPill's own access to all apps. Whether it worked shows in `allApps`.
-    static func giveUpAllApps() async {
-        guard let id = Bundle.main.bundleIdentifier else { return }
-        await Task.detached {
-            for service in ["Accessibility", "PostEvent"] {
+    /// Takes away one of SayPill's own permissions, by the names macOS uses. The Allow button can ask for it again.
+    /// Returns whether macOS did it. A running app can keep a permission until it starts again.
+    @discardableResult static func giveUp(_ services: String...) async -> Bool {
+        guard let id = Bundle.main.bundleIdentifier else { return false }
+        return await Task.detached {
+            var done = true
+            for service in services {
                 let tool = Process()
                 tool.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil"); tool.arguments = ["reset", service, id]
                 tool.standardOutput = FileHandle.nullDevice; tool.standardError = FileHandle.nullDevice
-                if (try? tool.run()) != nil { tool.waitUntilExit() }
+                if (try? tool.run()) != nil { tool.waitUntilExit(); done = done && tool.terminationStatus == 0 } else { done = false }
             }
+            return done
         }.value
     }
 

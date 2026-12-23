@@ -7,18 +7,17 @@ import SwiftUI
 }
 
 public struct SettingsView: View {
-    public enum Page: String, CaseIterable { case general = "General", dictionary = "Dictionary", models = "Models", history = "History", privacy = "Privacy", about = "About" }
+    public enum Page: String, CaseIterable { case general = "General", dictionary = "Dictionary", history = "History", models = "Models", privacy = "Privacy", about = "About" }
     @ObservedObject var controller: DictationController
     @ObservedObject var settings: Settings
     @ObservedObject var updates: Updates
     @State private var newWord = ""
     var showSetup: () -> Void
-    var showSwitch: () -> Void
     @ObservedObject var place: SettingsPlace
 
-    init(controller: DictationController, updates: Updates? = nil, page: Page = .general, place: SettingsPlace? = nil, showSetup: @escaping () -> Void = {}, showSwitch: @escaping () -> Void = {}) {
+    init(controller: DictationController, updates: Updates? = nil, page: Page = .general, place: SettingsPlace? = nil, showSetup: @escaping () -> Void = {}) {
         self.updates = updates ?? Updates(info: nil)
-        self.controller = controller; settings = controller.settings; self.place = place ?? SettingsPlace(page); self.showSetup = showSetup; self.showSwitch = showSwitch
+        self.controller = controller; settings = controller.settings; self.place = place ?? SettingsPlace(page); self.showSetup = showSetup
     }
 
     public var body: some View {
@@ -33,7 +32,14 @@ public struct SettingsView: View {
             case .privacy: PrivacyView()
             case .about: AboutView()
             }
-        }.frame(width: 560, height: 560)
+            Divider()
+            // Closing the window doesn't quit SayPill, and not everyone looks for its icon in the menu bar.
+            HStack {
+                Text("SayPill keeps running when you close this window.").font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Button("Quit SayPill") { NSApp.terminate(nil) }
+            }.padding(.horizontal, 20).padding(.vertical, 12)
+        }.frame(width: 560, height: 610)
         .onAppear { controller.watching = true; controller.refreshPermissions() }
         .onDisappear { controller.watching = false }
     }
@@ -47,12 +53,10 @@ public struct SettingsView: View {
                 }
             }
             Section("Permissions") {
-                PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone)
-                TypingPermission(controller: controller)
+                PermissionRow(name: "Microphone", why: "Lets SayPill hear you while you dictate. Your voice is never saved.", ok: controller.micAllowed, ask: controller.askForMicrophone, stop: controller.stopMicrophone)
+                TypingPermission(controller: controller, canStop: true)
                 if controller.fnClashes { FnHint(controller: controller) }
-                if controller.hasOldAccess {
-                    LabeledContent { Button("Switch…", action: showSwitch) } label: { Text("Old permission from an earlier version"); Text("An earlier version of SayPill needed access to all your apps. This version doesn’t. You can remove it now.") }
-                }
+                if InputSource.isAvailable { ExtendedAccess(controller: controller) }
             }
             Section("Dictation") {
                 Picker("Dictation key", selection: $settings.trigger) { ForEach(TriggerKey.allCases) { Text($0.label).tag($0) } }
@@ -80,7 +84,6 @@ public struct SettingsView: View {
                     Button(updates.menuTitle ?? "", action: updates.check)
                 }
                 Button("Show Setup Again…", action: showSetup)
-                if controller.inputAdded { Button("Stop SayPill from Typing into Apps", action: controller.stopTyping) }
             }
         }.formStyle(.grouped)
     }

@@ -18,7 +18,11 @@ enum InputSource {
     private static let installed = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Input Methods/\(inside.lastPathComponent)")
 
     /// Builds without a certificate can't prove who they are to SayPill Input, so they need access to all apps instead.
-    static var isAvailable = !id.isEmpty && InputLink.team != nil
+    static var isAvailable = isSigned && (macOSAsks(ProcessInfo.processInfo.operatingSystemVersion) || isEnabled)
+    static let isSigned = !id.isEmpty && InputLink.team != nil
+    /// In macOS 27.0 and 27.0.1, Keyboard Settings opens but never asks, and its own list doesn't show SayPill Input either. 15, 26 and 27.3.1 ask.
+    /// Until macOS is updated, SayPill needs access to all apps there.
+    nonisolated static func macOSAsks(_ v: OperatingSystemVersion) -> Bool { !(v.majorVersion == 27 && v.minorVersion == 0) }
     static var isAdded: Bool { isAvailable && !isStopped && isEnabled }
     private static var isEnabled: Bool { source.map { flag($0, kTISPropertyInputSourceIsEnabled) } == true }
     /// The user stopped it here. macOS doesn't let apps turn an input source off: TISDisableInputSource only changes what this process believes, and then it never notices being allowed again.

@@ -29,19 +29,23 @@ public final class Settings: ObservableObject {
     @Published public var history: [HistoryEntry] { didSet { saveHistory() } }
 
     /// How far the first-start setup got.
-    /// `switching`: comes from a version that had access to all apps, and is moving to the smaller permissions.
-    public enum SetupState: String { case new, started, done, switching }
+    public enum SetupState: String { case new, started, done }
     @Published public var setup: SetupState { didSet { store.set(setup.rawValue, forKey: "setup") } }
 
-    /// Closed the switch without removing the old access. It stays available in the settings.
-    @Published var keptOldAccess: Bool { didSet { store.set(keptOldAccess, forKey: "keptOldAccess") } }
+    /// The user chose access to all apps for apps like Spark. Without this, it is left over from an older version.
+    @Published var extendedAccess: Bool { didSet { store.set(extendedAccess, forKey: "extendedAccess") } }
+    /// SayPill starts again from its settings, so they open again too.
+    var openSettingsOnce: Bool { get { store.bool(forKey: "openSettingsOnce") } set { store.set(newValue, forKey: "openSettingsOnce") } }
+    /// The settings opened once by themselves to show that the old access can go. It stays available there.
+    var sawOldAccess: Bool { get { store.bool(forKey: "keptOldAccess") } set { store.set(newValue, forKey: "keptOldAccess") } }
 
     public init(store: UserDefaults = .standard, folder: URL = AppFolder.url, memory: UInt64 = ProcessInfo.processInfo.physicalMemory) {
         self.store = store
         historyFile = folder.appendingPathComponent("history.json")
         store.register(defaults: ["showBar": true, "sounds": false, "idleMinutes": memory <= 8 << 30 ? 1 : 5, "keepHistory": true, "formatting": true])
-        setup = SetupState(rawValue: store.string(forKey: "setup") ?? "") ?? .new
-        keptOldAccess = store.bool(forKey: "keptOldAccess")
+        let saved = store.string(forKey: "setup") ?? ""
+        setup = saved == "switching" ? .done : SetupState(rawValue: saved) ?? .new  // 0.2 had a separate window for that
+        extendedAccess = store.bool(forKey: "extendedAccess")
         trigger = TriggerKey(rawValue: store.string(forKey: "trigger") ?? "") ?? .fn
         language = SpokenLanguage(rawValue: store.string(forKey: "language") ?? "") ?? .auto
         modelID = SpeechModel.with(id: store.string(forKey: "model") ?? "").id
