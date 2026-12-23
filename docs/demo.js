@@ -34,3 +34,9 @@ key.addEventListener('keyup', release);
 key.addEventListener('blur', release);
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto = [setTimeout(press, 1200), setTimeout(release, 4800)];
+
+// The bar at the top turns white once you scroll, and things appear softly.
+const bar = $('top'), look = () => bar.classList.toggle('on', scrollY > 12);
+addEventListener('scroll', look, { passive: true }); look();
+const seen = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.rise').forEach(e => seen.observe(e));

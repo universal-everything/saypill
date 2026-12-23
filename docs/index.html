@@ -9,78 +9,87 @@
 <meta property="og:title" content="SayPill: talk, and your Mac types"><meta property="og:description" content="Free dictation for your Mac. Hold Fn, say it, done. No cloud, no account, and your voice never leaves your computer.">
 <meta property="og:image" content="https://saypill.com/social.jpg"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta property="og:image:alt" content="Talk. Your Mac types. The SayPill pill with a sound wave.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://saypill.com/"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://saypill.com/"><link rel="icon" href="icon.png"><script>document.documentElement.classList.add("js")</script><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><a class="logo" href="./"><img src="icon.png" alt="">SayPill</a><nav><a href="#privacy">Privacy</a><a href="#setup">Setup</a><a href="https://github.com/universal-everything/saypill">Source code</a></nav></header>
+<header id="top"><a class="logo" href="./"><img src="icon.png" alt="">SayPill</a><nav aria-label="Main"><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#setup">Setup</a><a href="#questions">Questions</a><a href="https://github.com/universal-everything/saypill">Source code</a></nav><a class="btn small" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download</a></header>
 <main>
 <section class="hero">
-<h1>Hold Fn. Say it. <br>It’s typed.</h1>
-<div class="lead">
-<p>SayPill is free dictation for your Mac. It types what you say into any app, and your voice never leaves your computer.</p>
-<div class="go"><a class="get" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download for Mac</a>
-<a class="get code" href="https://github.com/universal-everything/saypill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>See the code on GitHub</a></div>
-<p class="small">All of SayPill’s code is public, so anyone can check that your voice stays on your Mac.</p>
-<p class="small">Needs macOS 14 or later, best with Apple silicon. The app is 7 MB and fetches a 454 MB speech model when you first open it.</p>
-</div>
+<h1>Hold Fn. Say it.<br><span class="g">It’s typed.</span></h1>
+<p class="sub">SayPill is free dictation for your Mac. It types what you say into any app, and your voice never leaves your computer.</p>
+<div class="go"><a class="btn" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download for Mac <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a><a class="btn light" href="https://github.com/universal-everything/saypill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg> See the code</a></div>
+<ul class="ticks"><li>Free, also at work</li><li>No account</li><li>Works without internet</li></ul>
+<div class="stage">
+<img class="float" src="objects/mic.png" alt="" width="480" height="480"><img class="float" src="objects/bubble.png" alt="" width="480" height="480"><img class="float" src="objects/cursor.png" alt="" width="480" height="480"><img class="float" src="objects/pill.png" alt="" width="480" height="480">
 <div class="demo" id="demo" data-s="idle">
-<div class="mail"><b id="app">New Message</b><p id="got">Hi Anna,
+<div class="mail"><b><span id="app">New Message</span></b><p id="got">Hi Anna,
 
 Thanks for the draft. I like the new structure, and the second chapter is much clearer now.
 
 Best regards,
 Tom</p></div>
 <div class="desk">
-<button class="key" id="key" type="button" aria-describedby="hint"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg></button>
+<button class="key" id="key" type="button" aria-describedby="hint"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg></button>
 <div class="say"><p id="said" aria-hidden="true"></p><p id="hint">Try it: hold the key. This demo never uses your microphone.</p></div>
 <div class="live" aria-hidden="true"><span class="wave"></span><span class="busy"><i></i><i></i><i></i></span></div>
 </div>
 </div>
+</div>
 </section>
 
-<section class="wrap">
-<h2>One pill at the bottom of your screen. That’s the whole app.</h2>
-<ul class="states">
-<li><div><h3>Hold to talk</h3><p>Let go of Fn and your words appear at the cursor. You can pick another key.</p></div><div class="pill"><span class="wave"></span></div></li>
-<li><div><h3>Tap twice for long thoughts</h3><p>SayPill keeps listening with your hands free. Tap once to finish, or press Esc to throw it away.</p></div><div class="pill"><span class="dot">✕</span><span class="wave"></span><span class="dot stop"><svg width="11" height="11"><rect width="11" height="11" rx="2" fill="#fff"/></svg></span></div></li>
-<li><div><h3>No text field? No problem</h3><p>Your words wait on the clipboard until you’ve picked a place for them.</p></div><div class="pill note">Select a text field and press <kbd>⌘</kbd><kbd>V</kbd></div></li>
-<li><div><h3>Quiet when you are</h3><p>The pill fades to a faint grey, or hides completely. After a few idle minutes, the speech model leaves your Mac’s memory too.</p></div><div class="idle"></div></li>
+<section class="sky">
+<img src="objects/fn.png" alt="" width="480" height="480">
+<h2>Speak your language.<br><span class="g">Or two.</span></h2>
+<p class="sub">SayPill understands these 14 languages and works out by itself which one you’re speaking. A second speech model covers 25 European languages.</p>
+<ul class="names"><li style="--x:-335px;--y:21%;--d:-0.0s">English</li><li lang="de" style="--x:325px;--y:19%;--d:-1.7s">Deutsch</li><li lang="fr" style="--x:-372px;--y:39%;--d:-3.4s">Français</li><li lang="es" style="--x:362px;--y:37%;--d:-5.1s">Español</li><li lang="ja" style="--x:-212px;--y:31%;--d:-0.8s">日本語</li><li lang="it" style="--x:205px;--y:29%;--d:-2.5s">Italiano</li><li lang="pt" style="--x:-335px;--y:57%;--d:-4.2s">Português</li><li lang="ko" style="--x:318px;--y:55%;--d:-5.9s">한국어</li><li lang="pl" style="--x:-300px;--y:75%;--d:-1.6s">Polski</li><li lang="ar" style="--x:95px;--y:89%;--d:-3.3s">العربية</li><li lang="zh" style="--x:-165px;--y:14%;--d:-5.0s">中文</li><li lang="nl" style="--x:155px;--y:11%;--d:-0.7s">Nederlands</li><li lang="el" style="--x:-105px;--y:91%;--d:-2.4s">Ελληνικά</li><li lang="vi" style="--x:318px;--y:73%;--d:-4.1s">Tiếng Việt</li></ul>
+</section>
+
+<section class="bar"><div class="rise">
+<div><h3>Don’t take our word for it</h3><p>All of SayPill’s code is public, so anyone can check that your voice stays on your Mac.</p></div>
+<div class="go"><a class="btn" href="https://github.com/universal-everything/saypill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg> See the code</a><a class="btn light" href="privacy.html">Privacy policy</a></div>
+</div></section>
+
+<section id="features">
+<div class="top rise"><h2>One pill.<br>That’s the whole app.</h2><p>It sits at the bottom of your screen and shows you when SayPill is listening. If SayPill gets a name wrong, add it to your dictionary once, and it’s spelled your way from then on.</p></div>
+<div class="bento">
+<article class="card wide rise"><h3>Hold to talk</h3><p>Fn is the key with the globe <svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg>, at the bottom left of a MacBook keyboard. Let go and your words appear at the cursor, in any app. You can pick another key.</p>
+<div class="see rings" aria-hidden="true"><ul class="apps"><li style="--x:16%;--y:52%">Mail</li><li style="--x:31%;--y:21%">Notes</li><li style="--x:50%;--y:8%">Messages</li><li style="--x:69%;--y:21%">Calendar</li><li style="--x:84%;--y:52%">Terminal</li></ul><div class="pill"><span class="wave"></span></div></div></article>
+<article class="card rise"><h3>Tap twice for long thoughts</h3><p>SayPill keeps listening with your hands free. Tap once to finish, or press Esc to throw it away.</p>
+<div class="see" aria-hidden="true"><div class="pill"><span class="dot">✕</span><span class="wave"></span><span class="dot stop"><svg width="11" height="11"><rect width="11" height="11" rx="2" fill="#fff"/></svg></span></div></div></article>
+<article class="card rise"><h3>No text field? No problem</h3><p>Your words wait on the clipboard until you’ve picked a place for them.</p>
+<div class="see" aria-hidden="true"><div class="pill note">Select a text field and press <kbd>⌘</kbd><kbd>V</kbd></div></div></article>
+<article class="card wide rise"><h3>Quiet when you are</h3><p>SayPill gets out of the way as soon as you stop talking.</p>
+<div class="two"><div class="see"><div class="idle"></div><div><b>Fades away</b><p>The pill turns into a faint grey line, or hides completely.</p></div></div>
+<div class="see"><div class="mem" aria-hidden="true"><i style="--w:78%"><span>While you talk</span></i><i style="--w:12%"><span>A few minutes later</span></i></div><div><b>Frees your memory</b><p>After a few idle minutes, the speech model is unloaded.</p></div></div></div></article>
+</div>
+</section>
+
+<section class="stays" id="privacy">
+<div class="rise"><h2>What you say<br>stays with you.</h2><p>Your Mac turns speech into text by itself. Once the speech model is downloaded, SayPill works without the internet.</p></div>
+<ul class="rise">
+<li><img src="objects/mac.png" alt="" width="480" height="480" loading="lazy"><div><h3>No server</h3><p>Everything happens on your Mac. Your voice is never sent anywhere.</p></div></li>
+<li><img src="objects/person.png" alt="" width="480" height="480" loading="lazy"><div><h3>No account</h3><p>There’s nothing to sign up for, no tracking and no ads.</p></div></li>
+<li><img src="objects/mic.png" alt="" width="480" height="480" loading="lazy"><div><h3>No recordings</h3><p>Sound is dropped as soon as it’s text. Your last 200 dictations stay on your Mac, unless you turn that off.</p></div></li>
+<li><img src="objects/code.png" alt="" width="480" height="480" loading="lazy"><div><h3>No secrets</h3><p>The code is public. <a href="https://github.com/universal-everything/saypill">Read it</a> or ask someone you trust to.</p></div></li>
 </ul>
 </section>
 
-<section class="dark" id="privacy"><div class="wrap">
-<h2>What you say stays with you.</h2>
-<dl class="nos">
-<div><dt>No server</dt><dd>Your Mac turns speech into text by itself. Once the speech model is downloaded, SayPill works without the internet.</dd></div>
-<div><dt>No account</dt><dd>There’s nothing to sign up for, no tracking and no ads.</dd></div>
-<div><dt>No recordings</dt><dd>Sound is dropped as soon as it’s text. Your last 200 dictations are kept on your Mac only, and you can clear them or turn this off.</dd></div>
-<div><dt>No secrets</dt><dd>Don’t take our word for it. <a href="https://github.com/universal-everything/saypill">Read the source code</a>.</dd></div>
-</dl>
-</div></section>
-
-<section class="wrap langs">
-<div><h2>Speak your language. Or two.</h2>
-<p>The recommended speech model knows these 14 languages and works out by itself which one you’re speaking. A second model covers 25 European languages.</p>
-<p>If SayPill gets a name wrong, add it to your dictionary once. It then writes it your way, even when it hears something that only sounds similar.</p></div>
-<p class="names"><span>English</span> <span lang="de">Deutsch</span> <span lang="fr">Français</span> <span lang="es">Español</span> <span lang="it">Italiano</span> <span lang="pt">Português</span> <span lang="nl">Nederlands</span> <span lang="pl">Polski</span> <span lang="el">Ελληνικά</span> <span lang="ar" dir="rtl">العربية</span> <span lang="zh">中文</span> <span lang="ja">日本語</span> <span lang="ko">한국어</span> <span lang="vi">Tiếng Việt</span></p>
+<section id="setup">
+<div class="top rise"><h2>Four small steps,<br>then just talk.</h2><p>SayPill takes you through them the first time you open it. You only do this once.</p></div>
+<div class="four">
+<article class="card rise"><span class="step">Step 1</span><h3>Allow the microphone</h3><p>So SayPill can hear you.</p><div class="see" aria-hidden="true"><div class="perm">Microphone <i></i></div></div></article>
+<article class="card rise"><span class="step">Step 2</span><h3>Allow Input Monitoring</h3><p>So SayPill notices Fn. It looks at other keys only while you dictate. If SayPill isn’t in the list, click + below it and choose SayPill.</p><div class="see" aria-hidden="true"><div class="perm">Input Monitoring <i></i></div></div></article>
+<article class="card rise"><span class="step">Step 3</span><h3>Allow typing</h3><p>So your words appear where your cursor is.</p><div class="see" aria-hidden="true"><div class="perm">Typing <i></i></div></div></article>
+<article class="card rise"><span class="step">Step 4</span><h3>Free up the Fn key</h3><p>If your Mac already uses it for something else, SayPill shows you which setting to change.</p><div class="see" aria-hidden="true"><img src="objects/fn.png" alt="" width="480" height="480" loading="lazy"></div></article>
+</div>
 </section>
 
-<section class="tint" id="setup"><div class="wrap">
-<h2>Four small steps, then just talk.</h2>
-<p class="intro">SayPill takes you through them the first time you open it. You only do this once.</p>
-<ol class="clicks">
-<li><p><b>Allow the microphone,</b> so SayPill can hear you.</p></li>
-<li><p><b>Allow Input Monitoring,</b> so SayPill notices when you press Fn. It looks at other keys only while you dictate. If SayPill isn’t in the list, click + below it and choose SayPill.</p></li>
-<li><p><b>Allow typing,</b> so your words appear where your cursor is.</p></li>
-<li><p><b>Free up the Fn key.</b> If your Mac already uses it for something else, SayPill shows you which setting to change.</p></li>
-</ol>
-</div></section>
-
-<section class="wrap faq">
-<h2>Good questions</h2>
-<div>
-<details><summary>What’s the catch?</summary><p>There isn’t one. SayPill for Mac is free, also at work, with no trial.</p></details>
-<details><summary>Is it open source?</summary><p>Almost. The code is public under the PolyForm Shield licence: you may read, use, change and share it, but not turn it into a product that competes with SayPill.</p></details>
+<section class="faq" id="questions">
+<div class="rise"><h2>Good questions.</h2><p>What people ask before they start talking to their Mac.</p></div>
+<div class="card rise">
+<details open><summary>What’s the catch?</summary><p>There isn’t one. SayPill for Mac is free, also at work, with no trial.</p></details>
+<details><summary>What do I need?</summary><p>A Mac with macOS 14 or later, best with Apple silicon. The app is about 8 MB and fetches a 454 MB speech model when you first open it.</p></details>
+<details><summary>Is it open source?</summary><p>The code is public under the PolyForm Shield licence: you may read, use, change and share it, but not turn it into a product that competes with SayPill.</p></details>
 <details><summary>Will it slow down my Mac?</summary><p>SayPill uses about 600 MB of memory while a speech model is loaded, and far less once you haven’t dictated for a few minutes.</p></details>
 <details><summary>How do I get new versions?</summary><p>SayPill looks for updates once a day and installs them when you say so. You can turn this off in the settings.</p></details>
 <details><summary>Does it work on Intel Macs?</summary><p>There’s an Intel version in the download, but it’s slower and we haven’t tested it on a real Intel Mac yet.</p></details>
@@ -88,9 +97,22 @@ Tom</p></div>
 </div>
 </section>
 
-<section class="last"><h2>Give your keyboard a break.</h2><a class="get" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download for Mac</a></section>
+<section class="last">
+<img src="objects/pill.png" alt="" width="480" height="480" loading="lazy">
+<h2>Give your keyboard<br><span class="g">a break.</span></h2>
+<div class="go"><a class="btn" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download for Mac <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a></div>
+<ul class="ticks"><li>macOS 14 or later</li><li>Best with Apple silicon</li></ul>
+</section>
 </main>
-<footer><span>© 2026 Universal Everything GmbH</span><a href="privacy.html">Privacy policy</a><a href="legal.html">Legal notice and terms</a><a href="https://github.com/universal-everything/saypill/blob/main/NOTICE.md">Credits</a></footer>
+<footer>
+<div class="cols">
+<div><a class="logo" href="./"><img src="icon.png" alt="">SayPill</a><p>Free dictation for your Mac. Made by <a href="https://universaleverything.io" style="display:inline">Universal Everything</a>.</p></div>
+<div><b>SayPill</b><a href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Download for Mac</a><a href="#features">Features</a><a href="#setup">Setup</a><a href="#questions">Questions</a></div>
+<div><b>Code</b><a href="https://github.com/universal-everything/saypill">Source code</a><a href="https://github.com/universal-everything/saypill/releases">All versions</a><a href="https://github.com/universal-everything/saypill/blob/main/NOTICE.md">Credits</a><a href="https://github.com/universal-everything/saypill/issues">Report a problem</a></div>
+<div><b>Legal</b><a href="privacy.html">Privacy policy</a><a href="legal.html">Legal notice and terms</a></div>
+</div>
+<div class="end"><span>© 2026 Universal Everything GmbH</span><span>No cookies. No tracking.</span></div>
+</footer>
 <script src="demo.js"></script>
 </body>
 </html>
