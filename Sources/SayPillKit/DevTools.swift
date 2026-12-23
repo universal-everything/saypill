@@ -181,6 +181,8 @@ public enum DevTools {
             if step == .practice { controller.practiced = [.hold] }
             try save(SetupView(setup: setup), folder.appendingPathComponent("setup-\(step.rawValue + 1).png"))
         }
+        controller.askedForKeys = true; controller.downloadProblem = "The Internet connection appears to be offline."
+        for step in [SetupModel.Step.permissions, .model, .practice] { try save(SetupView(setup: SetupModel(controller: controller, from: step)), folder.appendingPathComponent("setup-\(step.rawValue + 1)-problem.png")) }
         try save(icon, folder.appendingPathComponent("icon.png"))
     }
 
