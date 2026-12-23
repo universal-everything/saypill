@@ -39,6 +39,8 @@ header .btn{justify-self:end}
 .ticks{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:22px 0 0;padding:0;font-size:14.5px;color:var(--soft)}
 .ticks li{display:flex;align-items:center;gap:7px}.ticks li::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--up-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 7.8l2 2 3.8-4.2'/%3E%3C/svg%3E") center/100%;flex:none}
 .hero .ticks{gap:12px 32px;margin-top:48px;font-size:19px;font-weight:600;letter-spacing:-.012em;color:var(--ink)}.hero .ticks li{gap:10px}.hero .ticks li::before{width:24px;height:24px}
+.hero .ticks li{--a:#ec6793;--b:#f0854f;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}.hero .ticks li::before{background-color:var(--a)}
+.hero .ticks li:nth-child(2){--a:#e5a024;--b:#3fb273}.hero .ticks li:nth-child(3){--a:#3f9bea;--b:#8d6bee}
 .stage{position:relative;max-width:1100px;margin:clamp(72px,6.6vw,96px) auto 0}
 .stage .float:nth-child(1){width:172px;left:-10px;top:10px}
 .stage .float:nth-child(2){width:158px;right:6px;top:-34px;animation-delay:-3s;animation-duration:8s}
