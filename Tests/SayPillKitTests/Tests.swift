@@ -253,6 +253,15 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
         while steps < 50 { if nonstop.isDue(level: 0.5, seconds: 0.1) { break }; steps += 1 }
         #expect(steps == 15 || steps == 16)  // nobody waits for a pause forever
     }
+    @Test func aClosedMacDoesNotHoldUpTheHeadphones() {
+        var h = MicrophoneSwitch()
+        h.own(decibels: -120)
+        let waiting = h.isOnlyChosen
+        h.chosen(decibels: -60)
+        let closed = h.isOnlyChosen
+        h.own(decibels: -50)
+        #expect(!waiting && closed && !h.isOnlyChosen)
+    }
     @Test func copiesEveryChannelOfTheMicrophone() {
         var two: [Float] = [1, 2, 3, 4, 5, 6], one: [Float] = [7, 8, 9]  // a stereo stream and a mono stream
         two.withUnsafeMutableBytes { a in one.withUnsafeMutableBytes { b in

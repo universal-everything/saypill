@@ -115,7 +115,14 @@ final class AudioRecorder: @unchecked Sendable {
 
     private func process(_ mono: AVAudioPCMBuffer, _ format: String, _ fromBridge: Bool) {
         guard running, !fromBridge || bridge != nil else { return }
-        if bridge != nil, !fromBridge { handover.chosen(decibels: LevelScale.decibels(Self.samples(mono))); return }
+        if bridge != nil {
+            let decibels = LevelScale.decibels(Self.samples(mono))
+            if fromBridge { handover.own(decibels: decibels) } else {
+                handover.chosen(decibels: decibels)
+                guard handover.isOnlyChosen else { return }
+                leaveBridge()
+            }
+        }
         self.format = format
         if converter?.inputFormat != mono.format { converter = AVAudioConverter(from: mono.format, to: Self.target) }
         guard let converter else { return }
@@ -134,10 +141,13 @@ final class AudioRecorder: @unchecked Sendable {
         if steps <= 4 { scale = before }
         onLevel?(level)
         if fromBridge, handover.isDue(level: level, seconds: seconds) {
-            endBridge()
-            bridged = Int(Date().timeIntervalSince(asked) * 1000)
-            scale = LevelScale()  // the other microphone has its own background noise
+            leaveBridge()
         }
+    }
+    private func leaveBridge() {
+        endBridge()
+        bridged = Int(Date().timeIntervalSince(asked) * 1000)
+        scale = LevelScale()  // the other microphone has its own background noise
     }
     private static func samples(_ mono: AVAudioPCMBuffer) -> [Float] { Array(UnsafeBufferPointer(start: mono.floatChannelData![0], count: Int(mono.frameLength))) }
 
@@ -177,9 +187,12 @@ final class AudioRecorder: @unchecked Sendable {
 /// When to move from the Mac's own microphone to the chosen one: once that sends sound, at the next short pause, so no word is cut.
 /// Its sound arrives a little later, so nothing gets lost in between.
 struct MicrophoneSwitch {
-    private var ready = false, waited = 0.0
+    private var ready = false, heard = false, waited = 0.0
     static let longest = 1.5
     mutating func chosen(decibels: Float) { if decibels > -90 { ready = true } }
+    mutating func own(decibels: Float) { if decibels > -90 { heard = true } }
+    /// The Mac's own microphone gives nothing, for example because the Mac is closed. Then there is no reason to wait for it.
+    var isOnlyChosen: Bool { ready && !heard }
     mutating func isDue(level: Float, seconds: Double) -> Bool {
         guard ready else { return false }
         waited += seconds
