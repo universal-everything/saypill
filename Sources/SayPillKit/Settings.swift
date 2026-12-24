@@ -77,10 +77,18 @@ public final class Settings: ObservableObject {
         try? file.setResourceValues(values)
     }
 
+    /// Asking macOS takes about 20 ms, too long for every redraw of a window. It asks again when SayPill comes to the front.
+    private var knownLogin: Bool?
+    func checkLogin() { objectWillChange.send(); knownLogin = nil }
     var openAtLogin: Bool {
-        get { SMAppService.mainApp.status == .enabled }
+        get {
+            if let knownLogin { return knownLogin }
+            let now = SMAppService.mainApp.status == .enabled
+            knownLogin = now
+            return now
+        }
         set {
-            objectWillChange.send()
+            checkLogin()
             store.set(false, forKey: "loginPending")  // the user has decided
             if newValue { try? SMAppService.mainApp.register() } else { try? SMAppService.mainApp.unregister() }
         }
@@ -91,7 +99,7 @@ public final class Settings: ObservableObject {
     func openAtLoginOnce(isNew: Bool, app: URL = Bundle.main.bundleURL, register: () -> Bool = Settings.registerAtLogin) {
         if isNew, store.object(forKey: "loginPending") == nil { store.set(true, forKey: "loginPending") }
         guard store.bool(forKey: "loginPending"), Self.isInstalled(app) else { return }
-        objectWillChange.send()
+        checkLogin()
         if register() { store.set(false, forKey: "loginPending") }  // otherwise again at the next start
     }
     static func isInstalled(_ app: URL) -> Bool {

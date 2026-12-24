@@ -1,2 +1,2 @@
-- SayPill now opens by itself when you log in, if you install it for the first time. You can turn this off in Settings.
-- Already using SayPill? Nothing changes. You can turn it on in Settings: “Open SayPill when I log in”.
+- Dictation with AirPods and other Bluetooth headphones starts right away. They need up to two seconds to switch on their microphone, so your Mac’s own microphone records until they are ready.
+- SayPill also starts recording faster with every other microphone.
