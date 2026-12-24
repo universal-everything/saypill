@@ -1,1 +1,2 @@
-- SayPill has a new home: saypill.com. It now looks for updates there.
+- SayPill now opens by itself when you log in, if you install it for the first time. You can turn this off in Settings.
+- Already using SayPill? Nothing changes. You can turn it on in Settings: “Open SayPill when I log in”.

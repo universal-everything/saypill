@@ -81,7 +81,27 @@ public final class Settings: ObservableObject {
         get { SMAppService.mainApp.status == .enabled }
         set {
             objectWillChange.send()
+            store.set(false, forKey: "loginPending")  // the user has decided
             if newValue { try? SMAppService.mainApp.register() } else { try? SMAppService.mainApp.unregister() }
         }
+    }
+
+    /// A new installation opens at login by itself, once: whoever turns it off keeps it off, and an update changes nothing.
+    /// It waits until SayPill is in an Applications folder. macOS would otherwise remember the disk image or the downloads folder.
+    func openAtLoginOnce(isNew: Bool, app: URL = Bundle.main.bundleURL, register: () -> Bool = Settings.registerAtLogin) {
+        if isNew, store.object(forKey: "loginPending") == nil { store.set(true, forKey: "loginPending") }
+        guard store.bool(forKey: "loginPending"), Self.isInstalled(app) else { return }
+        objectWillChange.send()
+        if register() { store.set(false, forKey: "loginPending") }  // otherwise again at the next start
+    }
+    static func isInstalled(_ app: URL) -> Bool {
+        let folder = app.resolvingSymlinksInPath().deletingLastPathComponent().path
+        return [URL(fileURLWithPath: "/Applications"), FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+            .contains { folder == $0.path || folder.hasPrefix($0.path + "/") }
+    }
+    /// If the user switched SayPill off in System Settings, macOS keeps it off. That counts as done.
+    private nonisolated static func registerAtLogin() -> Bool {
+        try? SMAppService.mainApp.register()
+        return [.enabled, .requiresApproval].contains(SMAppService.mainApp.status)
     }
 }
