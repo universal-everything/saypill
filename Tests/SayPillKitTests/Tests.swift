@@ -240,27 +240,36 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
 }
 
 @Suite @MainActor struct SettingsTests {
-    @Test func movesToTheHeadphonesInAPause() {
-        var h = MicrophoneSwitch()
-        let early = h.isDue(level: 0, seconds: 1)
-        h.chosen(decibels: -120)  // they send silence while they switch
-        let silent = h.isDue(level: 0, seconds: 1)
-        h.chosen(decibels: -60)  // ready
-        let inAWord = h.isDue(level: 0.5, seconds: 0.1), inAPause = h.isDue(level: 0, seconds: 0.1)
-        #expect(!early && !silent && !inAWord && inAPause)
-        var nonstop = MicrophoneSwitch(); nonstop.chosen(decibels: -60)
-        var steps = 1
-        while steps < 50 { if nonstop.isDue(level: 0.5, seconds: 0.1) { break }; steps += 1 }
-        #expect(steps == 15 || steps == 16)  // nobody waits for a pause forever
+    /// Plays both microphones in steps of 0.05 s and tells which one was used: m for the Mac's own, h for the headphones.
+    /// # is sound, _ pure silence, . nothing at all. `talking` has no pauses.
+    private func used(headphones: String, mac: String, talking: Bool = false) -> String {
+        var choice = MicrophoneSwitch(), used = ""
+        for (h, m) in zip(headphones, mac) {
+            if h != "." { choice.chosen(decibels: h == "#" ? -40 : -120, seconds: 0.05) }
+            if m != "." { choice.own(decibels: m == "#" ? -40 : -120, seconds: 0.05); _ = choice.moves(level: talking ? 0.5 : 0, seconds: 0.05) }
+            used += choice.usesChosen ? "h" : "m"
+        }
+        return used
+    }
+    @Test func movesToTheHeadphonesOnceTheyAreReady() {
+        let mac = String(repeating: "#", count: 60)
+        let headphones = String(repeating: "_", count: 20) + String(repeating: "#", count: 40)  // ready after one second
+        #expect((25...26).contains(Array(used(headphones: headphones, mac: mac)).firstIndex(of: "h") ?? 0))
+        // Somebody who never pauses isn't cut off, but nobody waits forever.
+        #expect((53...57).contains(Array(used(headphones: headphones, mac: mac, talking: true)).firstIndex(of: "h") ?? 0))
+    }
+    @Test func aBitOfSoundFromTheHeadphonesIsNotEnough() {
+        // Two seconds after the last dictation: a short rest of the old connection, then silence or nothing, then the new one.
+        let mac = "__" + String(repeating: "#", count: 58)
+        for hole in ["_", "."] {
+            let short = used(headphones: "####" + String(repeating: hole, count: 26) + String(repeating: "#", count: 30), mac: mac)
+            #expect(!short.dropFirst(7).prefix(23).contains("h") && short.last == "h", "\(short)")
+            let long = used(headphones: "############" + String(repeating: hole, count: 18) + String(repeating: "#", count: 30), mac: mac)
+            #expect(!long.dropFirst(15).prefix(15).contains("h") && long.last == "h", "\(long)")
+        }
     }
     @Test func aClosedMacDoesNotHoldUpTheHeadphones() {
-        var h = MicrophoneSwitch()
-        h.own(decibels: -120)
-        let waiting = h.isOnlyChosen
-        h.chosen(decibels: -60)
-        let closed = h.isOnlyChosen
-        h.own(decibels: -50)
-        #expect(!waiting && closed && !h.isOnlyChosen)
+        for mac in ["_", "."] { #expect(used(headphones: "_____###############", mac: String(repeating: mac, count: 20)) == "mmmmmhhhhhhhhhhhhhhh") }
     }
     @Test func copiesEveryChannelOfTheMicrophone() {
         var two: [Float] = [1, 2, 3, 4, 5, 6], one: [Float] = [7, 8, 9]  // a stereo stream and a mono stream
