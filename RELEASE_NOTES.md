@@ -1,2 +1,1 @@
 - Dictation with AirPods and other Bluetooth headphones starts right away. They need up to two seconds to switch on their microphone, so your Mac’s own microphone records until they are ready.
-- SayPill also starts recording faster with every other microphone.
