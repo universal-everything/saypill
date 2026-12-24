@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreAudio
 import os
 
 enum RecorderError: LocalizedError {
@@ -6,7 +7,9 @@ enum RecorderError: LocalizedError {
     var errorDescription: String? { "No microphone found" }
 }
 
-/// Records the default microphone as 16 kHz mono, in memory only. One instance per dictation.
+/// Records the microphone chosen in macOS as 16 kHz mono, in memory only. One instance per dictation.
+/// It talks to the microphone directly. AVAudioEngine first joins it with the speakers, which takes about a second with AirPods.
+/// Bluetooth headphones need up to two more seconds, so the Mac's own microphone records until they are ready.
 /// State is only touched on `queue`, apart from `samples`, which `lock` protects.
 final class AudioRecorder: @unchecked Sendable {
     var onLevel: ((Float) -> Void)?
@@ -16,15 +19,19 @@ final class AudioRecorder: @unchecked Sendable {
     private let queue = DispatchQueue(label: "audio", qos: .userInteractive)
     private let lock = NSLock()
     private var samples: [Float] = []
-    private var engine: AVAudioEngine?
+    /// The chosen microphone, and the Mac's own one while the chosen one isn't ready.
+    private var input: MicrophoneInput?, bridge: MicrophoneInput?
+    private var handover = MicrophoneSwitch(), running = false, attempt = 0
     private var converter: AVAudioConverter?
     private var scale = LevelScale(), loudest: Float = -120, format = ""
     private static let log = Logger(subsystem: "io.universaleverything.saypill", category: "microphone")
-    private var observer: NSObjectProtocol?
+    private var recent: [Float] = [], steps = 0  // not yet in the waveform, and what already is
+    private var asked = Date(), waited: Int?, bridged: Int?
     private static let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
 
     func start() async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            asked = Date()
             queue.async { done.resume(with: Result { try self.startNow() }) }
         }
     }
@@ -44,54 +51,95 @@ final class AudioRecorder: @unchecked Sendable {
     }
 
     private func startNow() throws {
-        let engine = AVAudioEngine()
-        let format = engine.inputNode.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else { throw RecorderError.noMicrophone }
-        engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in self?.receive(buffer) }
-        observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
-            self?.queue.async { self?.recover() }
+        attempt += 1
+        handover = MicrophoneSwitch()
+        guard let chosen = MicrophoneInput.current, MicrophoneInput.isSlow(chosen), let own = MicrophoneInput.builtIn,
+              let first = try? MicrophoneInput(own, onSound: { [weak self] in self?.receive($0, fromBridge: true) }, onChange: {}) else {
+            input = try open(); running = true
+            return
         }
-        engine.prepare()
-        do { try engine.start() } catch { engine.inputNode.removeTap(onBus: 0); throw error }
-        self.engine = engine
+        bridge = first; running = true
+        // Opening the headphones takes half a second, and the sound that already arrives must not wait for it.
+        let mine = attempt
+        DispatchQueue.global(qos: .userInteractive).async { [self] in
+            let new = try? open()
+            queue.async { [self] in
+                guard running, attempt == mine else { new?.stop(); return }  // stopped or switched meanwhile
+                input = new  // without it, the Mac's own microphone just goes on
+                if let new, !new.isCurrent { recover() }
+            }
+        }
+    }
+    private func open() throws -> MicrophoneInput {
+        try MicrophoneInput(onSound: { [weak self] in self?.receive($0, fromBridge: false) }, onChange: { [weak self] in self?.queue.async { self?.recover() } })
     }
 
-    /// macOS also reports harmless changes. Only a stopped engine needs a new start; what was said so far is kept.
-    private func recover() {
-        guard let engine, !engine.isRunning else { return }
-        stopNow()
-        do { try startNow() } catch { onInterrupted?() }
+    private func endBridge() {
+        guard let bridge else { return }
+        bridge.stop()
+        self.bridge = nil
+        flush()
     }
-
-    private func stopNow() {
-        if let observer { NotificationCenter.default.removeObserver(observer) }
-        observer = nil
-        engine?.inputNode.removeTap(onBus: 0)
-        engine?.stop()
-        // Only how loud it was, never the sound.
-        if engine != nil { Self.log.info("\(self.format, privacy: .public), noise \(Int(self.scale.noise)) dB, loudest \(Int(self.loudest)) dB") }
-        engine = nil
-        if let converter { append(convert(nil, with: converter)) }  // last few samples held by the resampler
+    /// The last few samples held by the resampler.
+    private func flush() {
+        if let converter { append(convert(nil, with: converter)) }
         converter = nil
     }
 
-    private func receive(_ buffer: AVAudioPCMBuffer) {
-        guard let mono = Self.mono(buffer) else { return }  // a copy: the system reuses its buffer
-        let format = "\(buffer.format.channelCount) channels, \(Int(buffer.format.sampleRate)) Hz"
-        queue.async { self.format = format; self.process(mono) }
+    /// The user chose another microphone, or it was unplugged. What was said so far is kept.
+    private func recover(tries: Int = 5) {
+        guard running, let input, !input.isCurrent else { return }
+        input.stop(); endBridge()
+        do { try startNow() } catch {
+            // After unplugging, macOS needs a moment to choose the next microphone.
+            guard tries > 0 else { onInterrupted?(); return }
+            queue.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.recover(tries: tries - 1) }
+        }
     }
 
-    private func process(_ mono: AVAudioPCMBuffer) {
-        guard engine != nil else { return }
+    private func stopNow() {
+        guard running else { return }
+        running = false
+        input?.stop(); endBridge()
+        input = nil
+        // Only how loud it was and how long it took, never the sound.
+        Self.log.info("\(self.format, privacy: .public), noise \(Int(self.scale.noise)) dB, loudest \(Int(self.loudest)) dB, first sound after \(self.waited ?? -1) ms, own microphone until \(self.bridged ?? -1) ms")
+        flush()
+    }
+
+    private func receive(_ buffer: AVAudioPCMBuffer, fromBridge: Bool) {
+        guard let mono = Self.mono(buffer) else { return }  // a copy: the system reuses its buffer
+        let format = "\(buffer.format.channelCount) channels, \(Int(buffer.format.sampleRate)) Hz"
+        queue.async { self.process(mono, format, fromBridge) }
+    }
+
+    private func process(_ mono: AVAudioPCMBuffer, _ format: String, _ fromBridge: Bool) {
+        guard running, !fromBridge || bridge != nil else { return }
+        if bridge != nil, !fromBridge { handover.chosen(decibels: LevelScale.decibels(Self.samples(mono))); return }
+        self.format = format
         if converter?.inputFormat != mono.format { converter = AVAudioConverter(from: mono.format, to: Self.target) }
         guard let converter else { return }
         let new = convert(mono, with: converter)
         guard !new.isEmpty else { return }
         append(new)
-        let decibels = LevelScale.decibels(new)
+        if waited == nil, LevelScale.decibels(new) > -90 { waited = Int(Date().timeIntervalSince(asked) * 1000) }
+        recent += new
+        guard recent.count >= LevelScale.step else { return }  // the system delivers much shorter pieces
+        let decibels = LevelScale.decibels(recent), seconds = Double(recent.count) / 16_000
+        recent = []
         loudest = max(loudest, decibels)
-        onLevel?(scale.level(decibels: decibels))
+        // macOS mutes the Mac's microphone for a moment after switching it on. That isn't how quiet the room is.
+        let before = scale, level = scale.level(decibels: decibels)
+        steps += 1
+        if steps <= 4 { scale = before }
+        onLevel?(level)
+        if fromBridge, handover.isDue(level: level, seconds: seconds) {
+            endBridge()
+            bridged = Int(Date().timeIntervalSince(asked) * 1000)
+            scale = LevelScale()  // the other microphone has its own background noise
+        }
     }
+    private static func samples(_ mono: AVAudioPCMBuffer) -> [Float] { Array(UnsafeBufferPointer(start: mono.floatChannelData![0], count: Int(mono.frameLength))) }
 
     private func append(_ new: [Float]) { lock.withLock { samples.append(contentsOf: new) } }
 
@@ -126,11 +174,26 @@ final class AudioRecorder: @unchecked Sendable {
     }
 }
 
+/// When to move from the Mac's own microphone to the chosen one: once that sends sound, at the next short pause, so no word is cut.
+/// Its sound arrives a little later, so nothing gets lost in between.
+struct MicrophoneSwitch {
+    private var ready = false, waited = 0.0
+    static let longest = 1.5
+    mutating func chosen(decibels: Float) { if decibels > -90 { ready = true } }
+    mutating func isDue(level: Float, seconds: Double) -> Bool {
+        guard ready else { return false }
+        waited += seconds
+        return level == 0 || waited >= Self.longest
+    }
+}
+
 /// Turns loudness into 0...1 for the waveform. It learns the background noise, so a quiet moment looks quiet in any room.
 struct LevelScale {
     private(set) var noise: Float = -50
     /// Voice has to rise this far above the noise to show, and fills the bar `range` dB above that.
     static let margin: Float = 6, range: Float = 24
+    /// It gets the loudness of a tenth of a second at a time.
+    static let step = 1600
     /// Shrinks while someone speaks softly or a call turns the microphone down, so that their voice fills the bar too.
     private var reach: Float = 18
 

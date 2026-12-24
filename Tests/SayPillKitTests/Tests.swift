@@ -240,6 +240,30 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
 }
 
 @Suite @MainActor struct SettingsTests {
+    @Test func movesToTheHeadphonesInAPause() {
+        var h = MicrophoneSwitch()
+        let early = h.isDue(level: 0, seconds: 1)
+        h.chosen(decibels: -120)  // they send silence while they switch
+        let silent = h.isDue(level: 0, seconds: 1)
+        h.chosen(decibels: -60)  // ready
+        let inAWord = h.isDue(level: 0.5, seconds: 0.1), inAPause = h.isDue(level: 0, seconds: 0.1)
+        #expect(!early && !silent && !inAWord && inAPause)
+        var nonstop = MicrophoneSwitch(); nonstop.chosen(decibels: -60)
+        var steps = 1
+        while steps < 50 { if nonstop.isDue(level: 0.5, seconds: 0.1) { break }; steps += 1 }
+        #expect(steps == 15 || steps == 16)  // nobody waits for a pause forever
+    }
+    @Test func copiesEveryChannelOfTheMicrophone() {
+        var two: [Float] = [1, 2, 3, 4, 5, 6], one: [Float] = [7, 8, 9]  // a stereo stream and a mono stream
+        two.withUnsafeMutableBytes { a in one.withUnsafeMutableBytes { b in
+            let list = AudioBufferList.allocate(maximumBuffers: 2); defer { free(list.unsafeMutablePointer) }
+            list[0] = AudioBuffer(mNumberChannels: 2, mDataByteSize: 24, mData: a.baseAddress); list[1] = AudioBuffer(mNumberChannels: 1, mDataByteSize: 12, mData: b.baseAddress)
+            let copy = MicrophoneInput.copy(list.unsafePointer, rate: 48_000)!, data = copy.floatChannelData!
+            #expect(copy.format.channelCount == 3 && copy.frameLength == 3 && copy.format.sampleRate == 48_000)
+            #expect((0..<3).map { c in (0..<3).map { data[c][$0] } } == [[1, 3, 5], [2, 4, 6], [7, 8, 9]])
+            #expect(AudioRecorder.mono(copy)?.frameLength == 3)
+        } }
+    }
     @Test @MainActor func opensAtLoginAfterInstalling() {
         let installed = URL(fileURLWithPath: "/Applications/SayPill.app"), image = URL(fileURLWithPath: "/Volumes/SayPill/SayPill.app")
         func check(_ steps: (Settings, () -> Bool) -> Void) -> Int {

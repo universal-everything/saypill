@@ -44,6 +44,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         return false
     }
 
+    /// The user may have changed it in System Settings.
+    public func applicationDidBecomeActive(_ notification: Notification) { controller.settings.checkLogin() }
+
     public func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let copyLast = NSMenuItem(title: "Copy Last Dictation", action: #selector(copyLastDictation), keyEquivalent: "")
