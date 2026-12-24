@@ -25,8 +25,9 @@ final class AudioRecorder: @unchecked Sendable {
     private var converter: AVAudioConverter?
     private var scale = LevelScale(), loudest: Float = -120, format = ""
     private static let log = Logger(subsystem: "io.universaleverything.saypill", category: "microphone")
+    private var changes: [String] = []  // which microphone from when, in ms, for the log
     private var recent: [Float] = [], steps = 0  // not yet in the waveform, and what already is
-    private var asked = Date(), waited: Int?, bridged: Int?
+    private var asked = Date(), waited: Int?
     private static let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
 
     func start() async throws {
@@ -78,7 +79,7 @@ final class AudioRecorder: @unchecked Sendable {
         guard let bridge else { return }
         bridge.stop()
         self.bridge = nil
-        flush()
+        if !handover.usesChosen { flush() }
     }
     /// The last few samples held by the resampler.
     private func flush() {
@@ -103,7 +104,7 @@ final class AudioRecorder: @unchecked Sendable {
         input?.stop(); endBridge()
         input = nil
         // Only how loud it was and how long it took, never the sound.
-        Self.log.info("\(self.format, privacy: .public), noise \(Int(self.scale.noise)) dB, loudest \(Int(self.loudest)) dB, first sound after \(self.waited ?? -1) ms, own microphone until \(self.bridged ?? -1) ms")
+        Self.log.info("\(self.format, privacy: .public), noise \(Int(self.scale.noise)) dB, loudest \(Int(self.loudest)) dB, first sound after \(self.waited ?? -1) ms\(self.changes.isEmpty ? "" : ", " + self.changes.joined(separator: ", "), privacy: .public)")
         flush()
     }
 
@@ -115,7 +116,13 @@ final class AudioRecorder: @unchecked Sendable {
 
     private func process(_ mono: AVAudioPCMBuffer, _ format: String, _ fromBridge: Bool) {
         guard running, !fromBridge || bridge != nil else { return }
-        if bridge != nil, !fromBridge { handover.chosen(decibels: LevelScale.decibels(Self.samples(mono))); return }
+        if bridge != nil {
+            let decibels = LevelScale.decibels(Self.samples(mono)), seconds = Double(mono.frameLength) / mono.format.sampleRate, before = handover.usesChosen
+            if fromBridge { handover.own(decibels: decibels, seconds: seconds) } else { handover.chosen(decibels: decibels, seconds: seconds) }
+            if handover.usesChosen != before { changeSource() }
+            if handover.isDone { endBridge() }
+            guard handover.usesChosen != fromBridge else { return }
+        }
         self.format = format
         if converter?.inputFormat != mono.format { converter = AVAudioConverter(from: mono.format, to: Self.target) }
         guard let converter else { return }
@@ -133,11 +140,13 @@ final class AudioRecorder: @unchecked Sendable {
         steps += 1
         if steps <= 4 { scale = before }
         onLevel?(level)
-        if fromBridge, handover.isDue(level: level, seconds: seconds) {
-            endBridge()
-            bridged = Int(Date().timeIntervalSince(asked) * 1000)
-            scale = LevelScale()  // the other microphone has its own background noise
-        }
+        if fromBridge, handover.moves(level: level, seconds: seconds) { changeSource() }
+    }
+    private func changeSource() {
+        flush()
+        recent = []
+        scale = LevelScale()  // the other microphone has its own background noise
+        changes.append((handover.usesChosen ? "chosen " : "own ") + "\(Int(Date().timeIntervalSince(asked) * 1000))")
     }
     private static func samples(_ mono: AVAudioPCMBuffer) -> [Float] { Array(UnsafeBufferPointer(start: mono.floatChannelData![0], count: Int(mono.frameLength))) }
 
@@ -174,17 +183,42 @@ final class AudioRecorder: @unchecked Sendable {
     }
 }
 
-/// When to move from the Mac's own microphone to the chosen one: once that sends sound, at the next short pause, so no word is cut.
-/// Its sound arrives a little later, so nothing gets lost in between.
+/// Decides between the Mac's own microphone and the chosen one while both run.
+/// Bluetooth headphones can send a bit of sound, then silence for more than a second, and only then really start.
+/// That happens when a dictation begins about two seconds after the last one, just as macOS closes their connection.
 struct MicrophoneSwitch {
-    private var ready = false, waited = 0.0
-    static let longest = 1.5
-    mutating func chosen(decibels: Float) { if decibels > -90 { ready = true } }
-    mutating func isDue(level: Float, seconds: Double) -> Bool {
-        guard ready else { return false }
-        waited += seconds
-        return level == 0 || waited >= Self.longest
+    private(set) var usesChosen = false
+    /// How long the chosen one has sent sound without a break, and how long it has been silent.
+    private var steady = 0.0, silent = 0.0
+    private var heardOwn = false, waited = 0.0, ownSinceChosen = 0.0
+    static let enough = 0.3, gap = 0.1, longest = 1.5, safe = 3.0
+
+    mutating func chosen(decibels: Float, seconds: Double) {
+        ownSinceChosen = 0
+        if decibels > -90 { silent = 0; steady += seconds } else { noSound(seconds) }
+        // The Mac's own microphone gives nothing, for example because the Mac is closed. Then there is no reason to wait.
+        if steady > 0, !heardOwn { usesChosen = true }
     }
+    mutating func own(decibels: Float, seconds: Double) {
+        if decibels > -90 { heardOwn = true }
+        ownSinceChosen += seconds
+        if ownSinceChosen > Self.gap { noSound(seconds) }  // the chosen one doesn't even send silence
+    }
+    private mutating func noSound(_ seconds: Double) {
+        silent += seconds
+        guard silent >= Self.gap else { return }
+        steady = 0; waited = 0
+        if heardOwn { usesChosen = false }
+    }
+    /// Moves to the chosen one at the next short pause, so no word is cut. Its sound arrives a little later, so nothing gets lost in between.
+    mutating func moves(level: Float, seconds: Double) -> Bool {
+        guard !usesChosen, steady >= Self.enough else { return false }
+        waited += seconds
+        usesChosen = level == 0 || waited >= Self.longest
+        return usesChosen
+    }
+    /// The chosen one is reliable now, so the Mac's own microphone can stop.
+    var isDone: Bool { usesChosen && steady >= Self.safe }
 }
 
 /// Turns loudness into 0...1 for the waveform. It learns the background noise, so a quiet moment looks quiet in any room.
