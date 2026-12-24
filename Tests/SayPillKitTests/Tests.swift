@@ -240,6 +240,22 @@ private let space: UInt16 = 49, esc: UInt16 = 53, leftArrow: UInt16 = 123
 }
 
 @Suite @MainActor struct SettingsTests {
+    @Test @MainActor func opensAtLoginAfterInstalling() {
+        let installed = URL(fileURLWithPath: "/Applications/SayPill.app"), image = URL(fileURLWithPath: "/Volumes/SayPill/SayPill.app")
+        func check(_ steps: (Settings, () -> Bool) -> Void) -> Int {
+            let name = "saypill-login-\(UUID())", store = UserDefaults(suiteName: name)!; defer { store.removePersistentDomain(forName: name) }
+            var count = 0
+            steps(Settings(store: store, folder: FileManager.default.temporaryDirectory.appendingPathComponent(name)), { count += 1; return true })
+            return count
+        }
+        #expect(check { $0.openAtLoginOnce(isNew: true, app: installed, register: $1); $0.openAtLoginOnce(isNew: true, app: installed, register: $1) } == 1)  // only once, so switching it off lasts
+        #expect(check { $0.openAtLoginOnce(isNew: false, app: installed, register: $1) } == 0)  // an update changes nothing
+        #expect(check { $0.openAtLoginOnce(isNew: true, app: image, register: $1) } == 0)  // not from the disk image
+        #expect(check { $0.openAtLoginOnce(isNew: true, app: image, register: $1); $0.openAtLoginOnce(isNew: false, app: installed, register: $1) } == 1)  // set up from the disk image, installed later
+        #expect(check { s, r in s.openAtLoginOnce(isNew: true, app: installed) { false }; s.openAtLoginOnce(isNew: false, app: installed, register: r) } == 1)  // macOS refused, so again
+        #expect(Settings.isInstalled(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/SayPill.app")))
+        #expect(!Settings.isInstalled(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads/SayPill.app")))
+    }
     @Test func survivesARestart() throws {
         let name = "saypill-test-\(UUID())", store = UserDefaults(suiteName: name)!
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(name)
