@@ -2,13 +2,14 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>SayPill</title>
 <item>
-<title>SayPill 0.2.6</title>
-<pubDate>Wed, 23 Dec 2026 22:19:09 +0000</pubDate>
-<sparkle:version>11</sparkle:version>
-<sparkle:shortVersionString>0.2.6</sparkle:shortVersionString>
+<title>SayPill 0.2.7</title>
+<pubDate>Thu, 24 Dec 2026 13:58:04 +0000</pubDate>
+<sparkle:version>12</sparkle:version>
+<sparkle:shortVersionString>0.2.7</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-<description sparkle:format="markdown"><![CDATA[- SayPill has a new home: saypill.com. It now looks for updates there.]]></description>
-<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2.6/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="zCiMZWjvd2g7Yk2GjEx9/YBKDflmGDfIvksx82UFf5J+cqmuo57uEkD7rnWWIXcQEMLsZfrGzHljPQgnVThaCQ==" length="8121475" />
+<description sparkle:format="markdown"><![CDATA[- SayPill now opens by itself when you log in, if you install it for the first time. You can turn this off in Settings.
+- Already using SayPill? Nothing changes. You can turn it on in Settings: “Open SayPill when I log in”.]]></description>
+<enclosure url="https://github.com/universal-everything/saypill/releases/download/v0.2.7/SayPill.dmg" type="application/octet-stream" sparkle:edSignature="IPDxrzessxuRzy0TUyarmgJTNZ9bm1zbeQLuqcYjn3K0tXuNKioLd/EGV5+AlnEVwV+5DSo/9eDtgA4uMEbYCQ==" length="8126760" />
 </item>
 </channel>
 </rss>
