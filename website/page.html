@@ -15,12 +15,12 @@
 <header id="top"><a class="logo" href="./"><img src="{{base}}icon.png" alt="">SayPill</a><nav aria-label="{{menu}}"><a href="#dictation">{{dictation}}</a><a href="#read-screen">{{read_screen}}</a><a href="#translation">{{translation}}</a><a href="#privacy">{{privacy}}</a><a href="#questions">{{questions}}</a><a href="https://github.com/universal-everything/saypill">{{source_code}}</a></nav><div class="right"><details class="lang" id="lang"><summary aria-label="{{choose_language}}" title="{{choose_language}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6h10M8.500 3.800V6M11.300 6c-.9 3.700-3.500 6.700-7.200 8.300M5.700 8.700c1.100 2.500 3 4.300 5.600 5.400M11.800 20.200l4.300-10.400 4.300 10.400M13.300 16.700h5.600"/></svg></summary><ul>{{choices}}</ul></details><a class="btn small" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">{{download}}</a></div></header>
 <main>
 <section class="hero">
-<h1>{{hero_talk}}<br><span class="g">{{hero_point}}</span><br><span class="g rainbow">{{hero_translate}}</span></h1>
+<h1>{{hero_talk}}<br><span class="g">{{hero_point}}</span><br><span class="g rainbow">{{hero_translate}}</span><img class="sign" src="{{base}}objects/language.png" alt="" width="480" height="480"></h1>
 <p class="sub">{{hero_text}}</p>
 <div class="go"><a class="btn" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">{{download_free}} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a><a class="btn light" href="https://github.com/universal-everything/saypill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg> {{see_code}}</a></div>
 <ul class="ticks"><li>{{tick_free}}</li><li>{{tick_private}}</li><li>{{tick_offline}}</li><li>{{tick_open}}</li></ul>
 <div class="stage">
-<img class="float" src="{{base}}objects/mic.png" alt="" width="480" height="480"><img class="float" src="{{base}}objects/speaker.png" alt="" width="480" height="480">
+<img class="float" src="{{base}}objects/mic.png" alt="" width="480" height="480"><img class="float" src="{{base}}objects/speaker.png" alt="" width="480" height="480"><img class="float sign" src="{{base}}objects/language.png" alt="" width="480" height="480">
 <div class="duo">
 <div class="demo" id="demo" data-s="idle">
 <div class="mail"><b><span id="app">{{demo1_app}}</span></b><p id="got">{{demo1_text}}</p></div>
@@ -31,7 +31,7 @@
 </div>
 </div>
 <div class="demo" id="reader" data-s="idle">
-<div class="mail"><b><span>{{article_title}}</span></b><div class="page" id="page" tabindex="0" role="region" aria-label="{{article_label}}"><svg class="sun" viewBox="0 0 560 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7f8bf3"/><stop offset=".42" stop-color="#d79ad8"/><stop offset=".72" stop-color="#ffa98b"/><stop offset="1" stop-color="#ffd694"/></linearGradient><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f49a8c"/><stop offset="1" stop-color="#6d6fd6"/></linearGradient><radialGradient id="s3"><stop stop-color="#fff4cf" stop-opacity=".95"/><stop offset="1" stop-color="#ffd694" stop-opacity="0"/></radialGradient></defs><path fill="url(#s1)" d="M0 0h560v142H0z"/><circle cx="352" cy="128" r="112" fill="url(#s3)"/><circle cx="352" cy="128" r="31" fill="#fff6d8"/><g fill="#fff" opacity=".42"><path d="M58 58c14-15 38-13 47 0 15-7 31 1 34 12H36c2-9 12-14 22-12z"/><path d="M420 38c12-13 33-11 41 0 13-6 27 1 30 10h-91c2-8 11-12 20-10z"/></g><path fill="#8a78cf" opacity=".75" d="M0 142c44-32 82-40 126-20 38 17 66 8 104-4 22-7 40 8 62 24z"/><path fill="url(#s2)" d="M0 141h560v49H0z"/><g stroke="#ffe7b8" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M328 149h48M314 159h30M356 159h42M334 169h56M320 180h26M362 180h28"/></g><path fill="#4a4fb0" d="M0 190v-22c60-16 122-10 170 6 24 8 40 12 62 16z"/></svg><div class="art"{{article_lang}}><p><span data-n="1">{{article_1}}</span> <span data-n="2">{{article_2}}</span> <span data-n="3">{{article_3}}</span></p><p><span data-n="4">{{article_4}}</span> <span data-n="5">{{article_5}}</span> <span data-n="6">{{article_6}}</span></p><p><span data-n="7">{{article_7}}</span> <span data-n="8">{{article_8}}</span> <span data-n="9">{{article_9}}</span></p></div></div></div>
+<div class="mail"><b><span>{{news}}</span></b><div class="page" id="page" role="region" aria-label="{{article_label}}"><img class="sun" src="{{base}}earth.jpg" alt="" width="1300" height="557"><div class="art"{{article_lang}}><time datetime="2050-09-21">{{news_date}}</time><h4>{{article_title}}</h4><p><span data-n="1">{{article_1}}</span> <span data-n="2">{{article_2}}</span> <span data-n="3">{{article_3}}</span></p></div></div></div>
 <div class="desk">
 <button class="keys" id="keys" type="button" aria-label="{{read_label}}" aria-describedby="hint2"><span class="key"><span>⌃</span><em>control</em></span><span class="key"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg></span></button>
 <div class="say"><p id="hint2">{{hint_point}}</p></div>
@@ -45,7 +45,8 @@
 <section class="abroad" id="translation">
 <div class="rise"><h2>{{translate_1}}<br><span class="g rainbow">{{translate_2}}</span></h2><p class="sub">{{translate_text}}</p></div>
 <div class="demo rise" id="abroad" data-s="idle">
-<div class="mail"><b><span id="foreign-title" lang="{{foreign}}" dir="{{foreign_dir}}">{{foreign_title}}</span></b><div class="page" id="foreign" tabindex="0" role="region" aria-label="{{article_label}}"><div class="art" lang="{{foreign}}" dir="{{foreign_dir}}">{{foreign_lines}}</div></div></div>
+<img class="sign" src="{{base}}objects/language.png" alt="" width="480" height="480" loading="lazy">
+<div class="mail"><b><span id="foreign-title" lang="{{foreign}}" dir="{{foreign_dir}}">{{foreign_title}}</span></b><div class="page" id="foreign" role="region" aria-label="{{article_label}}"><div class="art" lang="{{foreign}}" dir="{{foreign_dir}}">{{foreign_lines}}</div></div></div>
 <img class="point" src="{{base}}objects/pointer.png" alt="" width="480" height="480" loading="lazy">
 <div class="hear">
 <ul class="from" aria-label="{{translate_choose}}">{{foreign_choices}}</ul>

@@ -44,7 +44,10 @@ def rich(text):
     return re.sub(r"\[(.+?)\]\((\w+)\)", lambda m: f'<a href="{links[m[2]]}">{m[1]}</a>', text)
 
 
-def article(code): return [every[code][f"article_{i}"] for i in range(1, 10)]
+def article(code): return [every[code][f"article_{i}"] for i in range(1, 4)]
+
+
+def headline(code): return every[code]["news_date"] + " · " + every[code]["article_title"]
 
 
 def menu(code, ready, page=""):
@@ -62,12 +65,12 @@ def start_page(code, ready):
     texts, base = every[code], "" if code == "en" else "../"
     script = {k: texts[k] for k in in_script} | {"base": base, "voice": "en" if code in silent else code.lower()}
     pages, target = [c for c in foreign if c != code and c in every][:4], code if code in targets else "en"
-    script |= {"target": target.lower(), "meaning": article(target), "foreign": {c: {"title": every[c]["article_title"], "lines": article(c)} for c in pages}}
+    script |= {"target": target.lower(), "meaning": article(target), "foreign": {c: {"title": headline(c), "lines": article(c)} for c in pages}}
     if code != "en": script["demo3"] = [english[k] for k in in_script[:3]]
     values = menu(code, ready) | {
         "demo1_text": html.escape(texts["demo1_text"]),
         "article_lang": ' lang="en" dir="ltr"' if code in silent else "", "script": json.dumps(script, ensure_ascii=False).replace("</", "<\\/"),
-        "foreign": pages[0], "foreign_dir": "rtl" if pages[0] == "ar" else "ltr", "foreign_title": html.escape(every[pages[0]]["article_title"]), "target_lang": "" if target == code else ' lang="en" dir="ltr"',
+        "foreign": pages[0], "foreign_dir": "rtl" if pages[0] == "ar" else "ltr", "foreign_title": html.escape(headline(pages[0])), "target_lang": "" if target == code else ' lang="en" dir="ltr"',
         "foreign_lines": " ".join(f'<span data-n="{i + 1}">{html.escape(line)}</span>' for i, line in enumerate(article(pages[0]))),
         "foreign_choices": "".join(f'<li><button type="button" lang="{c}" aria-pressed="{str(c == pages[0]).lower()}">{names[c]}</button></li>' for c in pages),
         "social": folder(code) + "social.jpg" if (docs / folder(code) / "social.jpg").exists() else "social.jpg",

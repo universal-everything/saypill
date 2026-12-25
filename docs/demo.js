@@ -54,22 +54,50 @@ function sound(name, then) {
 }
 player.addEventListener('ended', () => { const next = after; if (next) next(); });
 
-// Point at a sentence: SayPill starts there, and the page moves along. `voice` is the language you hear.
+// Point at a sentence: SayPill starts there. The text is short on purpose: a box that scrolls would catch your finger on a phone. `voice` is the language you hear.
 function reader({ root, page, keys, halt, hint, voice, say = () => {} }) {
-  let pointed = 0;
+  let pointed = 0, marks = [], ticking = 0;
+  const art = page.querySelector('.art');
+  // The line of the app: it runs along under the words, and fades out behind the one you hear.
+  function draw() {
+    const box = art.getBoundingClientRect(), left = getComputedStyle(art).direction === 'rtl', now = marks.at(-1);
+    let begin = 0, head = 0; const parts = [];
+    for (const mark of marks) {
+      const range = document.createRange(), rows = []; range.selectNodeContents(mark.line);
+      for (const r of range.getClientRects()) {
+        const row = rows.at(-1);
+        if (row && Math.abs(row.bottom - r.bottom) < 6) { row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); } else rows.push({ left: r.left, right: r.right, bottom: r.bottom });
+      }
+      const width = rows.reduce((sum, row) => sum + row.right - row.left, 0);
+      head = begin + width * (mark === now ? Math.min(1, player.currentTime / (player.duration || 1e9)) : 1);
+      for (const row of rows) { parts.push({ ...row, begin }); begin += row.right - row.left; }
+    }
+    const strength = at => Math.max(0, 1 - (head - at) / 200);
+    let used = 0;
+    for (const { left: a, right: b, bottom, begin } of parts) {
+      const tail = Math.max(begin, head - 200), front = Math.min(begin + b - a, head);
+      if (front <= tail) continue;
+      const bar = art.querySelectorAll('.run')[used++] ?? art.appendChild(Object.assign(document.createElement('i'), { className: 'run', ariaHidden: 'true' }));
+      const from = left ? b - (front - begin) : a + tail - begin;
+      bar.style.cssText = `left:${from - box.left}px;top:${bottom - box.top + 1}px;width:${front - tail}px;background:linear-gradient(to ${left ? 'left' : 'right'},rgb(143 153 247/${strength(tail)}),rgb(143 153 247/${strength(front)}))`;
+    }
+    [...art.querySelectorAll('.run')].slice(used).forEach(e => e.remove());
+    ticking = requestAnimationFrame(draw);
+  }
+  function clear() { cancelAnimationFrame(ticking); marks = []; art.querySelectorAll('.run').forEach(e => e.remove()); }
   const lines = () => [...page.querySelectorAll('[data-n]')];
   const me = {
     hint,
-    rest() { root.dataset.s = 'idle'; halt.tabIndex = -1; page.querySelectorAll('.now').forEach(e => e.classList.remove('now')); },
-    read(i) {
+    rest() { root.dataset.s = 'idle'; halt.tabIndex = -1; page.querySelectorAll('.now').forEach(e => e.classList.remove('now')); clear(); },
+    read(i, before = []) {
       quiet();
       const line = lines()[i];
-      if (!line) { pointed = 0; hint.textContent = texts.hint_end; page.scrollTop = 0; say(null); return; }
+      if (!line) { pointed = 0; hint.textContent = texts.hint_end; say(null); return; }
       reading = me; root.dataset.s = 'read'; halt.tabIndex = 0; line.classList.add('now'); pointed = i;
       hint.textContent = texts.hint_reading; say(i);
-      const top = line.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
-      page.scrollTop = Math.max(0, top - page.clientHeight * .36);
-      sound(`${voice}/read-${i + 1}`, () => me.read(i + 1));
+      marks = [...before, { line }];
+      sound(`${voice}/read-${i + 1}`, () => me.read(i + 1, marks));
+      draw();
     },
     stop() { quiet(); hint.textContent = texts.hint_paused; },
     start() { pointed = 0; },
@@ -93,7 +121,7 @@ document.querySelectorAll('.from button').forEach(b => b.addEventListener('click
   document.querySelectorAll('.from button').forEach(o => o.setAttribute('aria-pressed', o === b));
   $('foreign-title').textContent = title; $('foreign-title').lang = art.lang = b.lang; $('foreign-title').dir = art.dir = b.lang === 'ar' ? 'rtl' : 'ltr';
   art.replaceChildren(...lines.map((line, i) => Object.assign(document.createElement('span'), { textContent: line })).flatMap((e, i) => { e.dataset.n = i + 1; return [e, ' ']; }));
-  heard.textContent = ''; $('hint3').textContent = texts.translate_hint; foreign.scrollTop = 0; abroad.start();
+  heard.textContent = ''; $('hint3').textContent = texts.translate_hint; abroad.start();
 }));
 
 document.querySelectorAll('button[data-play]').forEach(b => b.addEventListener('click', () => {
