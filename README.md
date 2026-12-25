@@ -21,9 +21,10 @@ Hold **Fn**, say it, let go. Your words appear where your cursor is.
 - **History:** your last 200 dictations, only on your Mac. You can turn it off.
 - **Two speech models:** Cohere Transcribe 2.0 Nano (454 MB, 14 languages) or Parakeet Ultra (632 MB, 25 languages).
 - **Light on memory:** the speech model leaves memory when it isn’t used.
+- **In your language:** the app comes in 32 languages. It follows the language of your Mac, or you choose one in the settings.
 
 ## You point, it reads
-Read Screen is new in version 1.0 and off until you turn it on. Point at a text and press **Control + Fn**. SayPill reads from that sentence on, until you press the keys again or Esc.
+Read Screen is new in version 1.0 and off until you turn it on. Point at a text and press **Control + Fn**. SayPill reads from that sentence on, until you press the keys again or Esc. Option or Command instead of Control works too, if you choose it in the settings.
 
 - **In every app:** it recognizes the text in the window under your mouse, also in PDFs and pictures.
 - **Long texts:** you scroll and it keeps reading, or it scrolls by itself if you allow that.
