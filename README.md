@@ -32,11 +32,13 @@ Read Screen is new in version 1.0 and off until you turn it on. Point at a text 
 ## The pill
 A small pill at the bottom of the screen shows when SayPill is listening, writing or reading. You can hide it when it isn't in use.
 
-![The pill while waiting, recording, transcribing and showing a note](docs/pill.jpg)
+![The pill while waiting, recording, transcribing, reading and showing a note](docs/pill.jpg)
 
-| Settings | Speech models | Privacy |
-|---|---|---|
-| ![General settings](docs/settings-general.jpg) | ![Speech models](docs/settings-models.jpg) | ![Privacy page](docs/settings-privacy.jpg) |
+| General | Read Screen |
+|---|---|
+| ![General settings](docs/settings-general.jpg) | ![Read Screen settings with the ten voices](docs/settings-reading.jpg) |
+| **Speech models** | **Privacy** |
+| ![Speech models](docs/settings-models.jpg) | ![Privacy page](docs/settings-privacy.jpg) |
 
 ## Requirements
 macOS 14 or later. Made for Macs with Apple silicon. The Intel version builds, but hasn't been tested on a real Intel Mac.
