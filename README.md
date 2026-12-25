@@ -1,13 +1,14 @@
 # SayPill
 
-**You talk, it types. You point, it reads.** SayPill types what you say and reads your screen to you, in any app on your Mac. It’s free, works offline, and nothing you say or see leaves your computer.
+**You talk, it types. You point, it reads. And it translates.** SayPill types what you say, reads your screen to you, and translates pages from other languages as it reads. It’s free, works offline in any app, and nothing you say or see leaves your Mac.
 
 **[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or try it with sound at [saypill.com](https://saypill.com).
 
-![You talk, it types. You point, it reads.](docs/social.jpg)
+![You talk, it types. You point, it reads. And it translates.](docs/social.jpg)
 
+- **Totally free:** no trial and no subscription, also at work.
 - **Totally private:** no account, no server, no tracking. Sound is dropped as soon as it’s text, and pictures of your screen are never saved or sent.
-- **Totally offline:** SayPill only goes online to download its speech model and voices, and once a day to look for a new version, which you can turn off.
+- **Totally offline:** SayPill only goes online to download its speech model and voices, and once a day to look for a new version, which you can turn off. If a language for the translation is missing, your Mac downloads it from Apple.
 - **Totally open:** all of the code is here, so anyone can check this.
 
 ## You talk, it types
@@ -30,6 +31,14 @@ Read Screen is new in version 1.0 and off until you turn it on. Point at a text 
 - **Long texts:** you scroll and it keeps reading, or it scrolls by itself if you allow that.
 - **Ten voices, 31 languages:** natural computer voices from Supertonic 3 (219 MB), at four speeds.
 
+## And it translates
+Point at a page in Korean, press the same keys, and hear it in English. Or in German, French, Japanese and 16 other languages.
+
+- **On your Mac:** Apple’s translation does the work, without a server. Apple can learn which languages you use, but never the text.
+- **By itself:** choose your language once, under Read Screen. Texts in your language are read as they are, texts in other languages are translated.
+- **From 25 languages into 20:** texts that can’t be translated yet, such as Czech or Greek, are read in the original.
+- **Needs macOS 26 or later.** Everything else works from macOS 14 on.
+
 ## The pill
 A small pill at the bottom of the screen shows when SayPill is listening, writing or reading. You can hide it when it isn't in use.
 
@@ -37,12 +46,12 @@ A small pill at the bottom of the screen shows when SayPill is listening, writin
 
 | General | Read Screen |
 |---|---|
-| ![General settings](docs/settings-general.jpg) | ![Read Screen settings with the ten voices](docs/settings-reading.jpg) |
+| ![General settings](docs/settings-general.jpg) | ![Read Screen settings with the translation](docs/settings-reading.jpg) |
 | **Speech models** | **Privacy** |
 | ![Speech models](docs/settings-models.jpg) | ![Privacy page](docs/settings-privacy.jpg) |
 
 ## Requirements
-macOS 14 or later. Made for Macs with Apple silicon. The Intel version builds, but hasn't been tested on a real Intel Mac.
+macOS 14 or later, and macOS 26 or later for the translation. Made for Macs with Apple silicon. The Intel version builds, but hasn't been tested on a real Intel Mac.
 
 ## Build it yourself
 You need Xcode with Swift 6.2 or later and the macOS 27.3 SDK or later.
