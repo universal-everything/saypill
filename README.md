@@ -2,7 +2,7 @@
 
 **You talk, it types. You point, it reads. And it translates.** SayPill types what you say, reads your screen to you, and translates pages from other languages as it reads. It’s free, works offline in any app, and nothing you say or see leaves your Mac.
 
-**[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or try it with sound at [saypill.com](https://saypill.com).
+**[Download for Mac](https://github.com/universal-everything/saypill-mac/releases/latest/download/SayPill.dmg)** or try it with sound at [saypill.com](https://saypill.com).
 
 ![You talk, it types. You point, it reads. And it translates.](docs/social.jpg)
 
@@ -70,7 +70,7 @@ SayPill needs the microphone, Input Monitoring to notice the dictation key, and 
 Read Screen needs Screen Recording, to see the window under your mouse. Scrolling by itself, and pasting into a few apps that don’t accept SayPill Input, need a much bigger permission that lets an app control your Mac. It’s optional, and everything else works without it.
 
 Without an Apple Development certificate, SayPill can't prove who it is to SayPill Input. It then needs access to all apps instead, and macOS asks for the permissions again after every rebuild.
-On first start it downloads the speech model you choose from Hugging Face, or from the copy in this repository’s [models release](https://github.com/universal-everything/saypill/releases/tag/models-1) if that doesn’t work. The voices for Read Screen are downloaded only if you turn it on. SayPill checks every file against a fingerprint in the code.
+On first start it downloads the speech model you choose from Hugging Face, or from the copy in this repository’s [models release](https://github.com/universal-everything/saypill-mac/releases/tag/models-1) if that doesn’t work. The voices for Read Screen are downloaded only if you turn it on. SayPill checks every file against a fingerprint in the code.
 
 ## Add a speech model
 Add an entry to `SpeechModel.all` in [Models.swift](Sources/SayPillKit/Models.swift): a name, the Hugging Face repository with its exact version, its files with their fingerprints ([ModelFiles.swift](Sources/SayPillKit/ModelFiles.swift)), and how to load it. The files also go into a new models release. A model needs one function: audio samples in, text out. The app takes care of the download, checks, switching and memory. Add its credit to [AboutView.swift](Sources/SayPillKit/AboutView.swift) and [NOTICE.md](NOTICE.md); a test checks this.
