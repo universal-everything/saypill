@@ -1,6 +1,6 @@
 Required Notice: Copyright 2026 Universal Everything GmbH (https://universaleverything.io)
 
-Licensor Line of Business: SayPill, dictation software (https://github.com/universal-everything/saypill)
+Licensor Line of Business: SayPill, dictation software (https://github.com/universal-everything/saypill-mac)
 
 SayPill's own code is under the PolyForm Shield License 1.0.0, see LICENSE.md.
 The parts below belong to their authors and keep their own licences.
