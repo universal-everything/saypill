@@ -29,6 +29,6 @@ if [[ "$1" != notarize ]]; then echo "Not notarized yet: run ./release.sh notari
 xcrun notarytool submit dist/SayPill.dmg --keychain-profile saypill --wait
 xcrun stapler staple dist/SayPill.dmg
 spctl --assess --type open --context context:primary-signature --verbose dist/SayPill.dmg
-./appcast.sh dist/SayPill.dmg "$VERSION" "$BUILD" "https://github.com/universal-everything/saypill/releases/download/v$VERSION/SayPill.dmg" > dist/appcast.xml
+./appcast.sh dist/SayPill.dmg "$VERSION" "$BUILD" "https://github.com/universal-everything/saypill-mac/releases/download/v$VERSION/SayPill.dmg" > dist/appcast.xml
 cp dist/appcast.xml docs/appcast.xml
 echo "Built dist/SayPill.dmg $VERSION and docs/appcast.xml"
