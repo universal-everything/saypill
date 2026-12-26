@@ -4,7 +4,7 @@
 
 **[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or see [saypill.com](https://saypill.com).
 
-![A dictated email with SayPill's pill below it](docs/dictation.jpg)
+![A dictated email with SayPill's pill below it](pictures/dictation.jpg)
 
 - **Private:** speech becomes text on your Mac. No account, no server, no tracking.
 - **Hands-free:** tap Fn twice to keep recording, once to stop.
@@ -15,11 +15,11 @@
 ## The pill
 A small pill at the bottom of the screen shows what SayPill is doing. You can hide it when it isn't in use.
 
-![The pill while waiting, recording, transcribing and showing a note](docs/pill.jpg)
+![The pill while waiting, recording, transcribing and showing a note](pictures/pill.jpg)
 
 | Settings | Speech models | Privacy |
 |---|---|---|
-| ![General settings](docs/settings-general.jpg) | ![Speech models](docs/settings-models.jpg) | ![Privacy page](docs/settings-privacy.jpg) |
+| ![General settings](pictures/settings-general.jpg) | ![Speech models](pictures/settings-models.jpg) | ![Privacy page](pictures/settings-privacy.jpg) |
 
 ## Requirements
 macOS 14 or later. Made for Macs with Apple silicon. The Intel version builds, but hasn't been tested on a real Intel Mac.
