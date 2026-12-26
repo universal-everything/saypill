@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Links {
-    static let sourceCode = URL(string: "https://github.com/universal-everything/saypill")!
+    static let sourceCode = URL(string: "https://github.com/universal-everything/saypill-mac")!
     static let publisher = URL(string: "https://universaleverything.io")!
     static let license = URL(string: "https://polyformproject.org/licenses/shield/1.0.0")!
 }

@@ -143,7 +143,7 @@ public enum ModelDownloader {
 
     /// A release with only the models. Its files can't be changed later; a new model needs a new release.
     static let gitHub: Source = { model, file in
-        URL(string: "https://github.com/universal-everything/saypill/releases/download/models-1/\(assetName(model.id, file.path))")!
+        URL(string: "https://github.com/universal-everything/saypill-mac/releases/download/models-1/\(assetName(model.id, file.path))")!
     }
     static let huggingFace: Source = { model, file in
         URL(string: "https://huggingface.co/\(model.repo)/resolve/\(model.revision)/\(model.subfolder)\(file.path)")!
