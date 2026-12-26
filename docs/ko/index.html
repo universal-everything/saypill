@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>SayPill: Mac을 위한 받아쓰기, 화면 읽어주기, 번역</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mac에서 무료로 쓰세요. SayPill은 말을 글로 입력하고, 화면을 읽어 주고, 읽으면서 번역도 합니다. 개인정보를 완전히 보호하고, 완전히 오프라인으로 작동하며, 코드도 공개되어 있습니다.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SayPill"><meta property="og:url" content="https://saypill.com/ko/">
+<meta property="og:title" content="SayPill: 말하면 입력하고, 가리키면 읽어 주고, 번역까지 합니다."><meta property="og:description" content="Mac에서 무료로 쓰세요. SayPill은 말을 글로 입력하고, 화면을 읽어 주고, 읽으면서 번역도 합니다. 개인정보를 완전히 보호하고, 완전히 오프라인으로 작동하며, 코드도 공개되어 있습니다.">
+<meta property="og:image" content="https://saypill.com/ko/social.jpg"><meta property="og:image:alt" content="말하면 입력하고, 가리키면 읽어 주고, 번역까지 합니다. Mac용 SayPill.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://saypill.com/ko/"><link rel="alternate" hreflang="en" href="https://saypill.com/"><link rel="alternate" hreflang="da" href="https://saypill.com/da/"><link rel="alternate" hreflang="de" href="https://saypill.com/de/"><link rel="alternate" hreflang="et" href="https://saypill.com/et/"><link rel="alternate" hreflang="es" href="https://saypill.com/es/"><link rel="alternate" hreflang="fr" href="https://saypill.com/fr/"><link rel="alternate" hreflang="hr" href="https://saypill.com/hr/"><link rel="alternate" hreflang="it" href="https://saypill.com/it/"><link rel="alternate" hreflang="lv" href="https://saypill.com/lv/"><link rel="alternate" hreflang="lt" href="https://saypill.com/lt/"><link rel="alternate" hreflang="hu" href="https://saypill.com/hu/"><link rel="alternate" hreflang="mt" href="https://saypill.com/mt/"><link rel="alternate" hreflang="nl" href="https://saypill.com/nl/"><link rel="alternate" hreflang="pl" href="https://saypill.com/pl/"><link rel="alternate" hreflang="pt-BR" href="https://saypill.com/pt-br/"><link rel="alternate" hreflang="pt-PT" href="https://saypill.com/pt-pt/"><link rel="alternate" hreflang="ro" href="https://saypill.com/ro/"><link rel="alternate" hreflang="sk" href="https://saypill.com/sk/"><link rel="alternate" hreflang="sl" href="https://saypill.com/sl/"><link rel="alternate" hreflang="fi" href="https://saypill.com/fi/"><link rel="alternate" hreflang="sv" href="https://saypill.com/sv/"><link rel="alternate" hreflang="vi" href="https://saypill.com/vi/"><link rel="alternate" hreflang="cs" href="https://saypill.com/cs/"><link rel="alternate" hreflang="el" href="https://saypill.com/el/"><link rel="alternate" hreflang="bg" href="https://saypill.com/bg/"><link rel="alternate" hreflang="ru" href="https://saypill.com/ru/"><link rel="alternate" hreflang="uk" href="https://saypill.com/uk/"><link rel="alternate" hreflang="ar" href="https://saypill.com/ar/"><link rel="alternate" hreflang="ja" href="https://saypill.com/ja/"><link rel="alternate" hreflang="ko" href="https://saypill.com/ko/"><link rel="alternate" hreflang="zh-Hans" href="https://saypill.com/zh-hans/"><link rel="alternate" hreflang="zh-Hant" href="https://saypill.com/zh-hant/"><link rel="alternate" hreflang="x-default" href="https://saypill.com/"><link rel="icon" href="../icon.png"><script>document.documentElement.classList.add("js")</script><link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header id="top"><a class="logo" href="./"><img src="../icon.png" alt="">SayPill</a><nav aria-label="주 메뉴"><a href="#dictation">받아쓰기</a><a href="#read-screen">읽어주기</a><a href="#translation">번역</a><a href="#privacy">개인정보</a><a href="#questions">질문</a><a href="https://github.com/universal-everything/saypill">소스 코드</a></nav><div class="right"><details class="lang" id="lang"><summary aria-label="언어" title="언어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6h10M8.500 3.800V6M11.300 6c-.9 3.700-3.500 6.700-7.200 8.300M5.700 8.700c1.100 2.500 3 4.300 5.600 5.400M11.800 20.200l4.300-10.400 4.300 10.400M13.300 16.700h5.600"/></svg></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../da/" lang="da" hreflang="da">Dansk</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../et/" lang="et" hreflang="et">Eesti</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../hr/" lang="hr" hreflang="hr">Hrvatski</a></li><li><a href="../it/" lang="it" hreflang="it">Italiano</a></li><li><a href="../lv/" lang="lv" hreflang="lv">Latviešu</a></li><li><a href="../lt/" lang="lt" hreflang="lt">Lietuvių</a></li><li><a href="../hu/" lang="hu" hreflang="hu">Magyar</a></li><li><a href="../mt/" lang="mt" hreflang="mt">Malti</a></li><li><a href="../nl/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="../pl/" lang="pl" hreflang="pl">Polski</a></li><li><a href="../pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../pt-pt/" lang="pt-PT" hreflang="pt-PT">Português (Portugal)</a></li><li><a href="../ro/" lang="ro" hreflang="ro">Română</a></li><li><a href="../sk/" lang="sk" hreflang="sk">Slovenčina</a></li><li><a href="../sl/" lang="sl" hreflang="sl">Slovenščina</a></li><li><a href="../fi/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="../sv/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="../vi/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="../cs/" lang="cs" hreflang="cs">Čeština</a></li><li><a href="../el/" lang="el" hreflang="el">Ελληνικά</a></li><li><a href="../bg/" lang="bg" hreflang="bg">Български</a></li><li><a href="../ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../uk/" lang="uk" hreflang="uk">Українська</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../ja/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../ko/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="../zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="../zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details><a class="btn small" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">다운로드</a></div></header>
+<main>
+<section class="hero">
+<h1>말하면 입력하고,<br><span class="g">가리키면 읽어 주고,</span><br><span class="g rainbow">번역까지 합니다.</span><img class="sign" src="../objects/language.png" alt="" width="480" height="480"></h1>
+<p class="sub">SayPill은 말을 글로 입력하고, 화면을 읽어 주고, 다른 언어로 된 페이지는 번역하면서 읽어 줍니다. 무료이고 모든 앱에서 작동하며, 말한 내용도 화면에 보이는 내용도 절대 Mac을 벗어나지 않습니다.</p>
+<div class="go"><a class="btn" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Mac용 무료 다운로드 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a><a class="btn light" href="https://github.com/universal-everything/saypill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg> 코드 보기</a></div>
+<ul class="ticks"><li>완전 무료</li><li>개인정보 완전 보호</li><li>완전 오프라인</li><li>소스 코드 완전 공개</li></ul>
+<div class="stage">
+<img class="float" src="../objects/mic.png" alt="" width="480" height="480"><img class="float" src="../objects/speaker.png" alt="" width="480" height="480"><img class="float sign" src="../objects/language.png" alt="" width="480" height="480">
+<div class="duo">
+<div class="demo" id="demo" data-s="idle">
+<div class="mail"><b><span id="app">메시지</span></b><p id="got">초안 고마워요. 새 구성이 마음에 들어요. 그리고 두 번째 장이 이제 훨씬 이해하기 쉬워요.</p></div>
+<div class="desk">
+<button class="key" id="key" type="button" aria-label="누른 채 말하기" aria-describedby="hint"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg></button>
+<div class="say"><p class="said" aria-hidden="true"><span id="said"></span></p><p id="hint"><b>말하세요.</b> 키를 길게 눌러 체험해 보세요.</p></div>
+<div class="live" aria-hidden="true"><span class="wave"></span><span class="busy"><i></i><i></i><i></i></span></div>
+</div>
+</div>
+<div class="demo" id="reader" data-s="idle">
+<div class="mail"><b><span>뉴스</span></b><div class="page" id="page" role="region" aria-label="예시 글"><img class="sun" src="../earth.jpg" alt="" width="1300" height="557"><div class="art"><time datetime="2030-09-21">2030년 9월 21일</time><h4>전쟁 없이 보낸 첫 1년</h4><p><span data-n="1">처음으로 한 해 내내 세계 어디에서도 전쟁이 없었습니다.</span> <span data-n="2">이제 일은 대부분 자동으로 이루어지고, 사람들은 여행하고 친구를 만나고 자기 아이디어를 펼칠 시간이 생겼습니다.</span> <span data-n="3">한 여행자는 “예전에는 직장 동료가 있었지만, 지금은 전 세계에 친구가 있어요”라고 말합니다.</span></p></div></div></div>
+<div class="desk">
+<button class="keys" id="keys" type="button" aria-label="글 읽어 주기" aria-describedby="hint2"><span class="key"><span>⌃</span><em>control</em></span><span class="key"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg></span></button>
+<div class="say"><p id="hint2"><b>가리키세요.</b> 소리로 직접 들어 보세요. 아무 문장이나 고르면 됩니다.</p></div>
+<button class="live" id="halt" type="button" aria-label="읽기 중단" tabindex="-1"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9.200a4 4 0 010 5.600M18.200 6.800a7.500 7.500 0 010 10.400" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg><span class="wave"></span><span class="dot stop"><svg width="11" height="11" aria-hidden="true"><rect width="11" height="11" rx="2" fill="#fff"/></svg></span></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="abroad" id="translation">
+<div class="rise"><h2>어떤 페이지든<br><span class="g rainbow">한국어로.</span></h2><p class="sub">일본어나 프랑스어, 스페인어로 된 페이지를 가리키면 SayPill이 한국어로 읽어 줍니다. 같은 키를 누르면 됩니다. 복사하지 않아도 되고, 다른 앱도 필요 없습니다. 번역은 Mac에서 이루어지므로 무엇을 읽는지 다른 누구도 알 수 없습니다.</p></div>
+<div class="demo rise" id="abroad" data-s="idle">
+<img class="sign" src="../objects/language.png" alt="" width="480" height="480" loading="lazy">
+<div class="mail"><b><span id="foreign-title" lang="ja" dir="ltr">2030年9月21日 · 戦争のない、はじめての一年</span></b><div class="page" id="foreign" role="region" aria-label="예시 글"><div class="art" lang="ja" dir="ltr"><span data-n="1">はじめて、世界のどこにも戦争のない一年が過ぎました。</span> <span data-n="2">いまでは仕事のほとんどが自動で行われ、人々には旅や友人、自分のアイデアのための時間があります。</span> <span data-n="3">「昔は同僚がいましたが、今は世界中に友達がいます」と、ある旅行者は話します。</span></div></div></div>
+<img class="point" src="../objects/pointer.png" alt="" width="480" height="480" loading="lazy">
+<div class="hear">
+<ul class="from" aria-label="페이지 언어"><li><button type="button" lang="ja" aria-pressed="true">日本語</button></li><li><button type="button" lang="ar" aria-pressed="false">العربية</button></li><li><button type="button" lang="es" aria-pressed="false">Español</button></li><li><button type="button" lang="fr" aria-pressed="false">Français</button></li></ul>
+<div class="heard"><span>들리는 내용</span><p id="heard"></p><p id="hint3">소리로 직접 들어 보세요. 페이지에서 아무 문장이나 고르면 됩니다.</p></div>
+<div class="desk"><button class="keys" id="keys3" type="button" aria-label="글 읽어 주기" aria-describedby="hint3"><span class="key"><span>⌃</span><em>control</em></span><span class="key"><span>fn</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg></span></button>
+<button class="live" id="halt3" type="button" aria-label="읽기 중단" tabindex="-1"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9.200a4 4 0 010 5.600M18.200 6.800a7.500 7.500 0 010 10.400" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg><span class="wave"></span><span class="dot stop"><svg width="11" height="11" aria-hidden="true"><rect width="11" height="11" rx="2" fill="#fff"/></svg></span></button></div>
+</div>
+</div>
+<div class="trio">
+<article class="card rise"><h3>번역이 필요한지 스스로 판단</h3><p>한국어로 된 글은 그대로 읽어 줍니다. 다른 언어로 된 글은 읽으면서 번역합니다.</p></article>
+<article class="card rise"><h3>번역도 Mac에서</h3><p>번역은 Apple의 번역 기능이 Mac에서 바로 처리합니다. 일부 Mac에서는 언어마다 한 번씩 다운로드합니다. Apple은 어떤 언어를 사용하는지 알 수 있지만, 글의 내용은 절대 알 수 없습니다.</p></article>
+<article class="card rise"><h3>25개 언어에서 20개 언어로</h3><p>내 언어는 한 번만 선택하면 됩니다. 체코어나 그리스어처럼 아직 번역할 수 없는 글은 원문 그대로 읽어 줍니다. macOS 26 이상이 필요합니다.</p></article>
+</div>
+</section>
+
+<section class="night" id="privacy">
+<div class="top rise"><h2>Mac에서 일어난 일은<br><span class="g pale">Mac에만 남습니다.</span></h2><p>많은 받아쓰기 앱이 목소리를 서버로 보내고는 믿어 달라고 합니다. SayPill에는 목소리를 받을 서버가 아예 없습니다.</p></div>
+<div class="vault">
+<ul class="rise">
+<li><img src="../objects/lock.png" alt="" width="480" height="480" loading="lazy"><div><h3>개인정보 완전 보호</h3><p>계정도, 추적도, 광고도 없습니다. 목소리는 글로 바뀌는 즉시, 화면 이미지는 읽는 즉시 사라집니다.</p></div></li>
+<li><img src="../objects/offline.png" alt="" width="480" height="480" loading="lazy"><div><h3>완전 오프라인</h3><p>인터넷을 꺼도 그대로 쓸 수 있습니다. SayPill은 음성 모델과 목소리, 번역에 쓸 언어를 다운로드할 때만 인터넷이 필요합니다. 모두 한 번씩이면 됩니다.</p></div></li>
+<li><img src="../objects/code.png" alt="" width="480" height="480" loading="lazy"><div><h3>소스 코드 완전 공개</h3><p>코드가 모두 공개되어 있습니다. <a href="https://github.com/universal-everything/saypill">읽어 보거나</a>, 직접 빌드하거나, 믿을 만한 사람에게 확인을 부탁하세요.</p></div></li>
+</ul>
+<div class="ledger rise"><h3>SayPill은 무엇을 보내나요?</h3>
+<dl><div><dt>목소리</dt><dd><span class="no">보내지 않음</span></dd></div><div><dt>텍스트</dt><dd><span class="no">보내지 않음</span></dd></div><div><dt>화면</dt><dd><span class="no">보내지 않음</span></dd></div><div><dt>키보드로 입력한 내용</dt><dd><span class="no">보내지 않음</span></dd></div><div class="yes"><dt>“새 버전이 있나요?”</dt><dd>하루에 한 번, 끌 수 있음</dd></div><div class="yes"><dt>“음성 모델 주세요”</dt><dd>다운로드할 때</dd></div><div class="yes"><dt>“일본어에서 번역해 주세요”</dt><dd>번역하면 Apple이 알 수 있지만, 글의 내용은 절대 알 수 없음</dd></div></dl>
+<a class="more" href="privacy.html">개인정보 처리방침 읽기</a></div>
+</div>
+</section>
+
+<section id="dictation">
+<div class="top rise"><h2>두서없이 말해도<br><span class="g">글은 깔끔하게.</span></h2><p>키를 누른 채 말하고, 손을 떼세요. 커서가 있는 곳에 바로 보낼 수 있는 글이 나타납니다. SayPill이 듣고 있을 때는 화면 아래의 작은 캡슐이 알려 줍니다.</p></div>
+<div class="bento">
+<article class="card wide rise"><h3>어떤 앱에서든 누른 채 말하기</h3><p>Fn은 MacBook 키보드 왼쪽 아래에 있는 지구본 <svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18M12 3v18M5.2 6.2c4 2.6 9.6 2.6 13.6 0M5.2 17.8c4-2.6 9.6-2.6 13.6 0"/></svg> 키입니다. 말하는 동안 누르고 계세요. 다른 키를 골라도 됩니다.</p>
+<div class="see rings" aria-hidden="true"><ul class="apps"><li style="--x:16%;--y:52%">Mail</li><li style="--x:31%;--y:21%">메모</li><li style="--x:50%;--y:8%">메시지</li><li style="--x:69%;--y:21%">캘린더</li><li style="--x:84%;--y:52%">터미널</li></ul><div class="pill"><span class="wave"></span></div></div></article>
+<article class="card rise"><h3>이야기가 길어지면 두 번 누르기</h3><p>손을 떼도 SayPill이 계속 듣습니다. 한 번 누르면 끝나고, Esc를 누르면 취소됩니다.</p>
+<div class="see" aria-hidden="true"><div class="pill"><span class="dot">✕</span><span class="wave"></span><span class="dot stop"><svg width="11" height="11" aria-hidden="true"><rect width="11" height="11" rx="2" fill="#fff"/></svg></span></div></div></article>
+<article class="card rise"><h3>이름도 원하는 표기로</h3><p>이름이나 특별한 단어를 한 번만 추가하세요. 그다음부터는 SayPill이 알아서 맞게 씁니다.</p>
+<div class="see" aria-hidden="true"><ul class="swap"><li><s>Siobahn</s><b>Siobhan</b></li><li><s>SayPil</s><b>SayPill</b></li><li><s>Muller</s><b>Müller</b></li></ul></div></article>
+<article class="card wide rise"><h3>말을 깔끔하게 정리</h3><p>‘음’과 ‘어’는 사라지고, 쉼표와 마침표가 생기고, 긴 받아쓰기는 문단으로 나뉩니다.</p>
+<div class="see tidy"><p class="raw">음 통화를 세 시로 옮길 수 있을까요 어 제가 아직 기차 안이에요 그리고 그 전에 슬라이드도 보내 주실 수 있나요</p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><p class="fine">통화를 세 시로 옮길 수 있을까요? 제가 아직 기차 안이에요. 그리고 그 전에 슬라이드도 보내 주실 수 있나요?</p></div></article>
+<article class="card rise"><h3>짧게 말하고, 길게 쓰고</h3><p>몇 마디만 하면 SayPill이 주소나 링크, 답장을 통째로 써 줍니다.</p>
+<div class="see" aria-hidden="true"><div class="short"><span>“내 이메일”</span><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><b>anna.berg@example.com</b></div></div></article>
+<article class="card rise"><h3>입력란이 없어도 괜찮아요</h3><p>넣을 곳을 정할 때까지 말한 내용이 클립보드에서 기다립니다.</p>
+<div class="see" aria-hidden="true"><div class="pill note">입력란을 클릭하고 붙여넣기: <kbd>⌘</kbd><kbd>V</kbd></div></div></article>
+<article class="card rise"><h3>아무것도 잃어버리지 않게</h3><p>최근 받아쓰기 200개를 다시 복사할 수 있습니다. 이 Mac에만, 원할 때만 보관됩니다.</p>
+<div class="see" aria-hidden="true"><ul class="past"><li>통화를 세 시로 옮길 수 있을까요?</li><li>우유, 빵, 레몬 두 개</li><li>고마워요, 오늘 저녁에 볼게요.</li></ul></div></article>
+</div>
+</section>
+
+<section class="dusk" id="read-screen">
+<div class="hills" aria-hidden="true"></div>
+<div class="lead rise"><img src="../objects/pointer.png" alt="" width="480" height="480" loading="lazy"><h2>눈은 쉬게 하고,<br>읽기는 SayPill에게.</h2><p class="sub">글을 가리키고 Control과 Fn을 누른 다음, 편하게 기대세요. SayPill이 기사와 긴 이메일, PDF는 물론 사진 속 글자까지 읽어 줍니다.</p></div>
+<div class="cast rise"><h3>열 가지 목소리, 마음에 드는 걸로.</h3><p>이름을 누르면 들을 수 있습니다. 앱에 들어 있는 실제 컴퓨터 목소리입니다.</p><ul><li><button type="button" data-play="voice/emma"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Emma</button></li><li><button type="button" data-play="voice/clara"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Clara</button></li><li><button type="button" data-play="voice/nora"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Nora</button></li><li><button type="button" data-play="voice/mia"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Mia</button></li><li><button type="button" data-play="voice/ella"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Ella</button></li><li><button type="button" data-play="voice/leo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Leo</button></li><li><button type="button" data-play="voice/max"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Max</button></li><li><button type="button" data-play="voice/theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Theo</button></li><li><button type="button" data-play="voice/hugo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Hugo</button></li><li><button type="button" data-play="voice/finn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Finn</button></li></ul></div>
+<div class="glass">
+<article class="rise"><h3>가리킨 곳부터</h3><p>선택할 필요도, 복사할 필요도 없습니다. SayPill은 마우스 아래에 있는 문장부터 읽습니다.</p></article>
+<article class="rise"><h3>스크롤도 함께</h3><p>SayPill이 알아서 페이지를 내릴 수 있어 직접 하지 않아도 됩니다. 직접 스크롤해도 이어서 읽습니다.</p></article>
+<article class="rise"><h3>모든 앱에서</h3><p>윈도우에 글이 보이면 SayPill이 읽을 수 있습니다. 브라우저에 따로 설치할 것도 없습니다.</p></article>
+<article class="rise"><h3>원하는 속도로</h3><p>느린 속도부터 아주 빠른 속도까지. 키를 다시 누르거나 Esc를 누르면 조용해집니다. 설정에서 다른 키를 고를 수 있습니다.</p></article>
+</div>
+</section>
+
+<section class="sky" id="languages">
+<img src="../objects/bubble.png" alt="" width="480" height="480" loading="lazy">
+<h2>한국어로 말합니다.<br><span class="g">다른 30개 언어로도.</span></h2>
+<p class="sub">SayPill은 31개 언어로 읽어 줍니다. 받아쓰기는 30개 언어를 알아듣습니다. 여기 있는 14개 언어와, 두 번째 음성 모델로 쓸 수 있는 16개 언어입니다. 어떤 언어인지는 스스로 알아냅니다. 언어를 누르면 들을 수 있습니다.</p>
+<ul class="names"><li style="--x:-335px;--y:21%;--d:-0.0s"><button type="button" data-play="lang-en"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>English</button></li><li style="--x:325px;--y:19%;--d:-1.7s"><button type="button" data-play="lang-de" lang="de"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Deutsch</button></li><li style="--x:-372px;--y:39%;--d:-3.4s"><button type="button" data-play="lang-fr" lang="fr"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Français</button></li><li style="--x:362px;--y:37%;--d:-5.1s"><button type="button" data-play="lang-es" lang="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Español</button></li><li style="--x:-212px;--y:31%;--d:-0.8s"><button type="button" data-play="lang-ja" lang="ja"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>日本語</button></li><li style="--x:205px;--y:29%;--d:-2.5s"><button type="button" data-play="lang-it" lang="it"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Italiano</button></li><li style="--x:-335px;--y:57%;--d:-4.2s"><button type="button" data-play="lang-pt" lang="pt"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Português</button></li><li style="--x:318px;--y:55%;--d:-5.9s"><button type="button" data-play="lang-ko" lang="ko"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>한국어</button></li><li style="--x:-352px;--y:75%;--d:-1.6s"><button type="button" data-play="lang-pl" lang="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Polski</button></li><li style="--x:95px;--y:89%;--d:-3.3s"><button type="button" data-play="lang-ar" lang="ar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>العربية</button></li><li style="--x:-165px;--y:14%;--d:-5.0s"><span lang="zh">中文</span></li><li style="--x:155px;--y:11%;--d:-0.7s"><button type="button" data-play="lang-nl" lang="nl"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Nederlands</button></li><li style="--x:-105px;--y:91%;--d:-2.4s"><button type="button" data-play="lang-el" lang="el"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Ελληνικά</button></li><li style="--x:362px;--y:73%;--d:-4.1s"><button type="button" data-play="lang-vi" lang="vi"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5.500v13l11-6.500z"/><path class="sq" d="M7 7h10v10H7z"/></svg>Tiếng Việt</button></li></ul>
+</section>
+
+<section id="setup">
+<div class="top rise"><h2>간단한 네 단계,<br>그다음엔 말만 하세요.</h2><p>처음 열면 SayPill이 차례대로 안내합니다. 한 번만 하면 됩니다.</p></div>
+<div class="four">
+<article class="card rise"><span class="step">1단계</span><h3>마이크 허용</h3><p>SayPill이 들을 수 있게 합니다.</p><div class="see" aria-hidden="true"><div class="perm">마이크 <i></i></div></div></article>
+<article class="card rise"><span class="step">2단계</span><h3>입력 모니터링 허용</h3><p>SayPill이 Fn 키를 감지할 수 있게 합니다. 다른 키는 받아쓰는 동안에만 확인합니다. 목록에 SayPill이 없으면 아래의 +를 클릭하고 SayPill을 선택하세요.</p><div class="see" aria-hidden="true"><div class="perm">입력 모니터링 <i></i></div></div></article>
+<article class="card rise"><span class="step">3단계</span><h3>입력 허용</h3><p>커서가 있는 곳에 말한 내용이 나타나게 합니다.</p><div class="see" aria-hidden="true"><div class="perm">입력 <i></i></div></div></article>
+<article class="card rise"><span class="step">4단계</span><h3>Fn 키 비워 두기</h3><p>Mac이 이미 이 키를 다른 일에 쓰고 있다면, 어떤 설정을 바꾸면 되는지 SayPill이 보여 줍니다.</p><div class="see" aria-hidden="true"><img src="../objects/fn.png" alt="" width="480" height="480" loading="lazy"></div></article>
+</div>
+<div class="extra card rise"><img src="../objects/speaker.png" alt="" width="480" height="480" loading="lazy"><div><h3>화면도 읽어 드릴까요?</h3><p>초기 설정의 마지막 페이지에서 ‘읽어주기’를 켤 수 있습니다. 이때 목소리를 다운로드하고, SayPill이 마우스 아래의 글을 볼 수 있도록 ‘화면 기록’ 권한을 요청합니다. 나중에 해도 됩니다.</p></div></div>
+</section>
+
+<section class="faq" id="questions">
+<div class="rise"><h2>좋은 질문이에요.</h2><p>Mac에게 말을 걸기 전에 궁금한 것들.</p></div>
+<div class="card rise">
+<details open><summary>무료인데 숨은 조건이 있나요?</summary><p>없습니다. Mac용 SayPill은 회사에서 써도 무료이고, 체험 기간도 구독도 없습니다.</p></details>
+<details><summary>무엇이 필요한가요?</summary><p>macOS 14 이상이 설치된 Mac이 필요하고, Apple Silicon이면 가장 좋습니다. 번역에는 macOS 26 이상이 필요합니다. 처음 열면 SayPill이 음성 모델을 다운로드합니다. 크기는 454MB이고, 일부 언어는 632MB입니다. 목소리는 219MB가 더 필요하며, ‘읽어주기’를 켤 때만 다운로드합니다.</p></details>
+<details><summary>앱을 한국어로 쓸 수 있나요?</summary><p>네. 메뉴와 설정은 32개 언어로 제공됩니다. SayPill은 Mac의 언어를 따르며, 설정에서 다른 언어를 고를 수도 있습니다. 어색한 표현이 보이면 <a href="https://github.com/universal-everything/saypill/issues">알려 주세요</a>.</p></details>
+<details><summary>번역은 얼마나 정확한가요?</summary><p>페이지 내용을 어렵지 않게 따라갈 수 있을 만큼 좋습니다. 하지만 모든 컴퓨터 번역이 그렇듯 실수도 합니다. Apple이 만든 번역 기능으로 macOS 26 이상에 들어 있으며, 설정에서 내 언어를 선택하기 전까지는 꺼져 있습니다.</p></details>
+<details><summary>정말 오프라인으로 작동하나요?</summary><p>네. 받아쓰기도, 읽어주기도, 번역도 인터넷 없이 작동합니다. SayPill은 음성 모델과 목소리를 다운로드할 때, 그리고 하루에 한 번 새 버전을 확인할 때만 인터넷에 연결합니다. 이 확인은 끌 수 있습니다. 번역에 필요한 언어가 없으면 Mac이 Apple에서 한 번 다운로드합니다.</p></details>
+<details><summary>오픈 소스인가요?</summary><p>코드는 PolyForm Shield 라이선스로 공개되어 있습니다. 읽고, 쓰고, 고치고, 공유해도 되지만 SayPill과 경쟁하는 제품으로 만들 수는 없습니다.</p></details>
+<details><summary>‘읽어주기’에 왜 ‘화면 기록’ 권한이 필요한가요?</summary><p>macOS에서는 윈도우를 볼 수 있는 권한을 그렇게 부릅니다. SayPill은 읽어 주는 동안에만 마우스 아래의 윈도우를 보며, 이미지를 절대 저장하거나 전송하지 않습니다.</p></details>
+<details><summary>알아서 스크롤할 수 있나요?</summary><p>네, 허용하면 됩니다. macOS에는 스크롤만을 위한 작은 권한이 없습니다. 앱이 Mac을 제어할 수 있게 하는 아주 큰 권한뿐이고, macOS도 이 점을 분명히 경고합니다. 허용하지 않아도 직접 스크롤하면 SayPill이 이어서 읽습니다.</p></details>
+<details><summary>‘읽어주기’가 VoiceOver를 대신하나요?</summary><p>아니요. ‘읽어주기’는 눈을 쉬게 하거나 귀로 듣고 싶은 사람에게 글을 읽어 줍니다. 모든 Mac에 들어 있는 VoiceOver는 버튼과 메뉴까지 설명해 주어, 화면을 보지 않고도 Mac을 쓸 수 있습니다.</p></details>
+<details><summary>Mac이 느려지지 않나요?</summary><p>SayPill은 음성 모델을 불러온 동안 메모리를 약 600MB 사용하고, 몇 분 동안 받아쓰지 않으면 훨씬 적게 사용합니다. ‘읽어주기’는 약 150MB를 준비해 둡니다.</p></details>
+<details><summary>더 좋은 모델이 나오면요?</summary><p>그러면 앞으로 나올 SayPill 버전에서 쓸 수 있습니다. 받아쓰기 모델과 읽어주기 모델은 앱에서 따로 교체할 수 있는 부분이라, SayPill은 지금 가장 좋은 모델에 묶여 있지 않습니다.</p></details>
+<details><summary>새 버전은 어떻게 받나요?</summary><p>SayPill이 하루에 한 번 업데이트를 확인하고, 사용자가 승인하면 설치합니다. 이 확인은 설정에서 끌 수 있습니다.</p></details>
+<details><summary>Intel Mac에서도 작동하나요?</summary><p>다운로드 파일에 Intel 버전도 들어 있습니다. 하지만 더 느리고, 아직 실제 Intel Mac에서 테스트해 보지 못했습니다.</p></details>
+<details><summary>문제가 있어요. 어디에 알리면 되나요?</summary><p><a href="https://github.com/universal-everything/saypill/issues">GitHub에 어떤 문제인지 적어 주세요</a>.</p></details>
+</div>
+</section>
+
+<section class="last">
+<img src="../objects/pill.png" alt="" width="480" height="480" loading="lazy">
+<h2>손에도 눈에도<br><span class="g">휴식을 주세요.</span></h2>
+<div class="go"><a class="btn" href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Mac용 무료 다운로드 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a></div>
+<ul class="ticks"><li>완전 무료</li><li>macOS 14 이상</li><li>Apple Silicon에서 최적</li></ul>
+</section>
+</main>
+<footer>
+<div class="cols">
+<div><a class="logo" href="./"><img src="../icon.png" alt="">SayPill</a><p>말을 글로 입력하고, 화면을 읽어 주고, 읽으면서 번역도 합니다. Mac에서 무료. <a href="https://universaleverything.io">Universal Everything</a>에서 만들었습니다.</p></div>
+<div><b>SayPill</b><a href="https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg">Mac용 다운로드</a><a href="#dictation">받아쓰기</a><a href="#read-screen">읽어주기</a><a href="#translation">번역</a><a href="#setup">초기 설정</a><a href="#questions">질문</a></div>
+<div><b>코드</b><a href="https://github.com/universal-everything/saypill">소스 코드</a><a href="https://github.com/universal-everything/saypill/releases">모든 버전</a><a href="https://github.com/universal-everything/saypill/blob/main/NOTICE.md">도움을 준 프로젝트</a><a href="https://github.com/universal-everything/saypill/issues">문제 신고</a></div>
+<div><b>법적 정보</b><a href="privacy.html">개인정보 처리방침</a><a href="../legal.html">법적 고지 및 약관(영어)</a></div>
+</div>
+<div class="end"><span>© 2026 Universal Everything GmbH</span><span>쿠키 없음. 추적 없음.</span></div>
+</footer>
+<script type="application/json" id="texts">{"demo1_app": "메시지", "demo1_said": "음 초안 고마워요 새 구성이 마음에 들어요 어 그리고 두 번째 장이 이제 훨씬 이해하기 쉬워요", "demo1_text": "초안 고마워요. 새 구성이 마음에 들어요. 그리고 두 번째 장이 이제 훨씬 이해하기 쉬워요.", "demo2_app": "메모", "demo2_said": "음 여행 아이디어 목요일에 야간열차를 타고 어 도착하면 자전거를 빌리자", "demo2_text": "여행 아이디어: 목요일에 야간열차를 타고, 도착하면 자전거를 빌리자.", "hint_short": "키를 조금 더 길게 누르세요.", "hint_turn": "이제 직접 해 보세요. 키를 누른 채 말하면 됩니다.", "hint_reading": "앱에서는 그냥 듣기만 하면 됩니다. 키를 다시 누르면 멈춥니다.", "hint_paused": "문장을 고르면 거기서부터 이어서 읽습니다.", "hint_end": "문장을 고르면 다시 들을 수 있습니다.", "hint_error": "여기에서는 소리를 재생하지 못했습니다.", "translate_hint": "소리로 직접 들어 보세요. 페이지에서 아무 문장이나 고르면 됩니다.", "base": "../", "voice": "ko", "target": "ko", "meaning": ["처음으로 한 해 내내 세계 어디에서도 전쟁이 없었습니다.", "이제 일은 대부분 자동으로 이루어지고, 사람들은 여행하고 친구를 만나고 자기 아이디어를 펼칠 시간이 생겼습니다.", "한 여행자는 “예전에는 직장 동료가 있었지만, 지금은 전 세계에 친구가 있어요”라고 말합니다."], "foreign": {"ja": {"title": "2030年9月21日 · 戦争のない、はじめての一年", "lines": ["はじめて、世界のどこにも戦争のない一年が過ぎました。", "いまでは仕事のほとんどが自動で行われ、人々には旅や友人、自分のアイデアのための時間があります。", "「昔は同僚がいましたが、今は世界中に友達がいます」と、ある旅行者は話します。"]}, "ar": {"title": "21 سبتمبر 2030 · أول عام بلا حروب", "lines": ["للمرة الأولى، مرّ عام كامل بلا حرب في أي مكان من العالم.", "يُنجَز معظم العمل اليوم تلقائيًا، ولدى الناس وقت للسفر وللأصدقاء ولأفكارهم.", "تقول مسافرة: «كان لديّ زملاء عمل، أما اليوم فلديّ أصدقاء في كل أنحاء العالم»."]}, "es": {"title": "21 de septiembre de 2030 · Un año entero sin guerras", "lines": ["Por primera vez, durante un año entero no hubo guerra en ningún lugar del mundo.", "Hoy la mayor parte del trabajo se hace de forma automática, y la gente tiene tiempo para viajar, para sus amigos y para sus propias ideas.", "«Antes tenía compañeros de trabajo», dice una viajera, «ahora tengo amigos en todo el mundo»."]}, "fr": {"title": "21 septembre 2030 · Une année entière sans guerre", "lines": ["Pour la première fois, une année entière s’est écoulée sans aucune guerre dans le monde.", "Aujourd’hui, l’essentiel du travail se fait automatiquement, et les gens ont du temps pour voyager, pour leurs amis et pour leurs propres idées.", "« Avant, j’avais des collègues », dit une voyageuse, « maintenant, j’ai des amis dans le monde entier. »"]}}, "demo3": ["New Message", "hi Anna um thanks for the draft I like the new structure uh and the second chapter is much clearer now best regards Tom", "Hi Anna,\n\nThanks for the draft. I like the new structure, and the second chapter is much clearer now.\n\nBest regards,\nTom"]}</script>
+<script src="../menu.js"></script>
+<script src="../demo.js"></script>
+</body>
+</html>
