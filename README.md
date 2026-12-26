@@ -2,9 +2,9 @@
 
 **Talk. Your Mac types.** Free dictation for your Mac: hold **Fn**, say it, done. No cloud, no account, and your voice never leaves your computer.
 
-**[Download for Mac](https://github.com/universal-everything/saypill/releases/latest/download/SayPill.dmg)** or see [saypill.com](https://saypill.com).
+**[Download for Mac](https://github.com/universal-everything/saypill-mac/releases/latest/download/SayPill.dmg)** or see [saypill.com](https://saypill.com).
 
-![A dictated email with SayPill's pill below it](docs/dictation.jpg)
+![A dictated email with SayPill's pill below it](pictures/dictation.jpg)
 
 - **Private:** speech becomes text on your Mac. No account, no server, no tracking.
 - **Hands-free:** tap Fn twice to keep recording, once to stop.
@@ -15,11 +15,11 @@
 ## The pill
 A small pill at the bottom of the screen shows what SayPill is doing. You can hide it when it isn't in use.
 
-![The pill while waiting, recording, transcribing and showing a note](docs/pill.jpg)
+![The pill while waiting, recording, transcribing and showing a note](pictures/pill.jpg)
 
 | Settings | Speech models | Privacy |
 |---|---|---|
-| ![General settings](docs/settings-general.jpg) | ![Speech models](docs/settings-models.jpg) | ![Privacy page](docs/settings-privacy.jpg) |
+| ![General settings](pictures/settings-general.jpg) | ![Speech models](pictures/settings-models.jpg) | ![Privacy page](pictures/settings-privacy.jpg) |
 
 ## Requirements
 macOS 14 or later. Made for Macs with Apple silicon. The Intel version builds, but hasn't been tested on a real Intel Mac.
@@ -39,7 +39,7 @@ NETWORK_TESTS=1 swift test   # also tests the model download
 SayPill needs the microphone, Input Monitoring to notice the dictation key, and types through SayPill Input, a small input source of the same kind as Apple's dictation. It can put text at the cursor, but can't control other apps. SayPill copies it to `~/Library/Input Methods`; you can remove it in the settings under General. The two check each other's signature, so no other program can type through it.
 
 Without an Apple Development certificate, SayPill can't prove who it is to SayPill Input. It then needs access to all apps instead, and macOS asks for the permissions again after every rebuild.
-On first start it downloads the speech model you choose from Hugging Face, or from the copy in this repository’s [models release](https://github.com/universal-everything/saypill/releases/tag/models-1) if that doesn’t work. It checks every file against a fingerprint in the code.
+On first start it downloads the speech model you choose from Hugging Face, or from the copy in this repository’s [models release](https://github.com/universal-everything/saypill-mac/releases/tag/models-1) if that doesn’t work. It checks every file against a fingerprint in the code.
 
 ## Add a speech model
 Add an entry to `SpeechModel.all` in [Models.swift](Sources/SayPillKit/Models.swift): a name, the Hugging Face repository with its exact version, its files with their fingerprints ([ModelFiles.swift](Sources/SayPillKit/ModelFiles.swift)), and how to load it. The files also go into a new models release. A model needs one function: audio samples in, text out. The app takes care of the download, checks, switching and memory. Add its credit to [AboutView.swift](Sources/SayPillKit/AboutView.swift) and [NOTICE.md](NOTICE.md); a test checks this.

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Builds dist/SayPill.dmg for other Macs: signed by the publisher and, with  ./release.sh notarize , notarized by Apple.
 # Before a release: raise both version numbers in build.sh and describe the changes in RELEASE_NOTES.md.
-# After it: publish dist/SayPill.dmg on GitHub as v<version> first, then push docs/appcast.xml, which tells every SayPill about the update.
+# After it: publish dist/SayPill.dmg on GitHub as v<version> first, then put dist/appcast.xml into docs/ of universal-everything/saypill-website, which tells every SayPill about the update.
 #
 # Once per Mac:
 #   xcrun notarytool store-credentials saypill --team-id GF84T788R2                  the login for Apple
@@ -30,5 +30,4 @@ xcrun notarytool submit dist/SayPill.dmg --keychain-profile saypill --wait
 xcrun stapler staple dist/SayPill.dmg
 spctl --assess --type open --context context:primary-signature --verbose dist/SayPill.dmg
 ./appcast.sh dist/SayPill.dmg "$VERSION" "$BUILD" "https://github.com/universal-everything/saypill-mac/releases/download/v$VERSION/SayPill.dmg" > dist/appcast.xml
-cp dist/appcast.xml docs/appcast.xml
-echo "Built dist/SayPill.dmg $VERSION and docs/appcast.xml"
+echo "Built dist/SayPill.dmg $VERSION and dist/appcast.xml"
